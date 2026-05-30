@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Meetings · Employee</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+        body { background: #f0fdf4; min-height: 100vh; overflow-x: hidden; }
+
+        /* ===== SIDEBAR - VIBRANT GRADIENT WITH GLASS EFFECT ===== */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            background: linear-gradient(145deg, #0d0e0f 0%, #141416 100%);
+            padding: 30px 0;
+            color: white;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar h4 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .sidebar h4 i {
+            font-size: 2rem;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 25px;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: 0.3s;
+            border-left: 4px solid transparent;
+            margin: 4px 0;
+        }
+
+        .sidebar a i {
+            width: 24px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid #FFD700;
+            padding-left: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .main-content { margin-left:260px; padding:2rem 2.4rem; min-height:100vh; }
+        .page-header { margin-bottom:2rem; }
+        .page-header h2 { font-weight:800; color:#064e3b; font-size:1.9rem; margin:0; }
+        .page-header .subtitle { color:#10b981; font-weight:600; font-size:0.9rem; letter-spacing:0.5px; text-transform:uppercase; margin-top:4px; }
+
+        /* ─── STAT PILLS ─── */
+        .stats-row { display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; }
+        .stat-pill {
+            background:white; border-radius:14px; padding:16px 20px;
+            box-shadow:0 4px 16px rgba(0,0,0,0.05); flex:1; min-width:130px;
+            display:flex; align-items:center; gap:12px;
+        }
+        .stat-pill .pill-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+        .stat-pill .pill-num { font-size:1.6rem; font-weight:800; line-height:1; }
+        .stat-pill .pill-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#64748b; }
+
+        /* ─── UPCOMING BANNER ─── */
+        .upcoming-banner {
+            background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+            border:1.5px solid #a7f3d0; border-radius:16px;
+            padding:1.2rem 1.5rem; margin-bottom:2rem;
+            display:flex; align-items:center; gap:14px;
+        }
+        .upcoming-banner .banner-icon { font-size:2rem; }
+        .upcoming-banner .banner-title { font-weight:700; color:#065f46; font-size:0.95rem; }
+        .upcoming-banner .banner-sub { font-size:0.8rem; color:#047857; }
+
+        /* ─── MEETING CARDS ─── */
+        .meet-card {
+            background:white; border-radius:20px; padding:1.4rem 1.6rem;
+            box-shadow:0 4px 20px rgba(0,0,0,0.05); margin-bottom:1rem;
+            border-left:5px solid #10b981; transition:0.2s;
+            display:flex; align-items:flex-start; gap:1.2rem;
+        }
+        .meet-card:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,0,0,0.1); }
+        .meet-card.teams { border-left-color:#5059C9; }
+        .meet-card.past { opacity:0.7; border-left-color:#94a3b8; }
+        .meet-icon {
+            width:52px; height:52px; border-radius:14px;
+            display:flex; align-items:center; justify-content:center; flex-shrink:0;
+        }
+        .meet-icon.gmeet { background:linear-gradient(135deg,#e8f5e9,#c8e6c9); }
+        .meet-icon.teams-icon { background:linear-gradient(135deg,#e8eaf6,#c5cae9); }
+        .meet-title { font-weight:700; color:#1e293b; font-size:0.95rem; margin-bottom:4px; }
+        .meet-meta { font-size:0.78rem; color:#64748b; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+        .meet-badge { border-radius:20px; font-size:0.7rem; font-weight:700; padding:3px 10px; }
+        .badge-gmeet { background:#e8f5e9; color:#2e7d32; }
+        .badge-teams { background:#e8eaf6; color:#283593; }
+        .badge-upcoming { background:#fef3c7; color:#92400e; }
+        .badge-past { background:#f1f5f9; color:#64748b; }
+
+        .btn-join-emp {
+            background:linear-gradient(135deg,#10b981,#059669);
+            color:white; border:none; border-radius:20px;
+            padding:7px 18px; font-size:0.8rem; font-weight:600;
+            text-decoration:none; transition:0.2s; white-space:nowrap; flex-shrink:0;
+        }
+        .btn-join-emp:hover { color:white; transform:translateY(-1px); box-shadow:0 6px 16px rgba(16,185,129,0.4); }
+        .btn-join-emp.teams-join { background:linear-gradient(135deg,#5059C9,#7B83EB); }
+        .btn-join-emp.past-join { background:#94a3b8; }
+
+        .section-header { font-weight:700; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.8px; color:#64748b; margin:1.5rem 0 0.75rem; display:flex; align-items:center; gap:8px; }
+        .empty-state { text-align:center; padding:4rem 2rem; color:#94a3b8; }
+        .empty-state i { font-size:3rem; display:block; margin-bottom:1rem; color:#a7f3d0; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR with icons -->
+<div class="sidebar">
+    <h4>
+        <i class="fas fa-briefcase"></i> Employee Portal
+    </h4>
+
+    <a href="{% url 'employee_dashboard' %}">
+        <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+
+    <a href="{% url 'employee_profile' %}">
+        <i class="fas fa-id-card"></i> My Profile / Biodata
+    </a>
+
+    <a href="{% url 'employee_tasks' %}">
+        <i class="fas fa-tasks"></i> My Tasks
+    </a>
+
+    <a href="{% url 'employee_scrumban' %}">
+        <i class="fas fa-bezier-curve"></i> Scrumban Board
+    </a>
+
+    <a href="{% url 'daily_report' %}">
+        <i class="fas fa-clipboard-list"></i> Daily Report
+    </a>
+
+    <a href="{% url 'employee_calendar' %}">
+        <i class="fas fa-calendar-alt"></i> My Calendar
+    </a>
+
+    <a href="{% url 'employee_meetings' %}" style="background:rgba(255,255,255,0.2);border-left:4px solid #FFD700;padding-left:30px;">
+        <i class="fas fa-video"></i> My Meetings
+    </a>
+
+    <a href="{% url 'logout' %}">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h2><i class="bi bi-camera-video-fill me-2" style="color:#10b981;"></i>My Meetings</h2>
+        <div class="subtitle">Meetings scheduled for your projects</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#ecfdf5;"><i class="bi bi-calendar-check" style="color:#10b981;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#064e3b;">{{ meetings|length }}</div>
+                <div class="pill-label">Total</div>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#fef3c7;"><i class="bi bi-clock" style="color:#d97706;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#92400e;">{{ upcoming_count|default:0 }}</div>
+                <div class="pill-label">Upcoming</div>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#e8f5e9;"><i class="bi bi-camera-video" style="color:#2e7d32;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#2e7d32;">{{ gmeet_count|default:0 }}</div>
+                <div class="pill-label">Google Meet</div>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#e8eaf6;"><i class="bi bi-microsoft" style="color:#5059C9;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#283593;">{{ teams_count|default:0 }}</div>
+                <div class="pill-label">MS Teams</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Banner -->
+    {% if upcoming_meetings %}
+    <div class="upcoming-banner">
+        <div class="banner-icon">📅</div>
+        <div>
+            <div class="banner-title">Next Meeting: {{ upcoming_meetings.0.title }}</div>
+            <div class="banner-sub">
+                {{ upcoming_meetings.0.project.title }} &bull;
+                {{ upcoming_meetings.0.scheduled_at|date:"M d, Y" }} at {{ upcoming_meetings.0.scheduled_at|date:"g:i A" }} &bull;
+                {% if upcoming_meetings.0.platform == 'gmeet' %}Google Meet{% else %}MS Teams{% endif %}
+            </div>
+        </div>
+        <a href="{{ upcoming_meetings.0.meeting_link }}" target="_blank"
+           class="btn-join-emp ms-auto {% if upcoming_meetings.0.platform == 'teams' %}teams-join{% endif %}">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Join Now
+        </a>
+    </div>
+    {% endif %}
+
+    {% if meetings %}
+        <!-- Upcoming -->
+        {% if upcoming_meetings %}
+        <div class="section-header"><i class="bi bi-clock text-warning"></i>Upcoming ({{ upcoming_meetings|length }})</div>
+        {% for meeting in upcoming_meetings %}
+        <div class="meet-card {% if meeting.platform == 'teams' %}teams{% endif %}">
+            <div class="meet-icon {% if meeting.platform == 'gmeet' %}gmeet{% else %}teams-icon{% endif %}">
+                {% if meeting.platform == 'gmeet' %}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path d="M22.5 7.5L17 12l5.5 4.5V7.5z" fill="#00AC47"/>
+                    <rect x="1.5" y="5" width="15" height="14" rx="2" fill="#00BCD4"/>
+                    <path d="M1.5 5h15v14h-15z" fill="#2196F3" opacity=".2"/>
+                </svg>
+                {% else %}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <rect width="24" height="24" rx="4" fill="#5059C9"/>
+                    <path d="M13.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="#fff"/>
+                    <path d="M10 8.5H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1z" fill="#7B83EB"/>
+                    <path d="M13 9.5v6a1 1 0 0 1-1 1H9a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-4a3 3 0 0 0-3-3h-1z" fill="#fff"/>
+                </svg>
+                {% endif %}
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div class="meet-title">{{ meeting.title }}</div>
+                <div class="meet-meta">
+                    <span><i class="bi bi-folder me-1"></i>{{ meeting.project.title }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ meeting.scheduled_at|date:"M d, Y" }}</span>
+                    <span><i class="bi bi-clock me-1"></i>{{ meeting.scheduled_at|date:"g:i A" }}</span>
+                    <span class="meet-badge {% if meeting.platform == 'gmeet' %}badge-gmeet{% else %}badge-teams{% endif %}">
+                        {% if meeting.platform == 'gmeet' %}🟢 Google Meet{% else %}🔵 MS Teams{% endif %}
+                    </span>
+                    <span class="meet-badge badge-upcoming">⏰ Upcoming</span>
+                </div>
+            </div>
+            <a href="{{ meeting.meeting_link }}" target="_blank"
+               class="btn-join-emp {% if meeting.platform == 'teams' %}teams-join{% endif %}">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Join
+            </a>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Past -->
+        {% if past_meetings %}
+        <div class="section-header"><i class="bi bi-check-circle text-secondary"></i>Past Meetings ({{ past_meetings|length }})</div>
+        {% for meeting in past_meetings %}
+        <div class="meet-card past {% if meeting.platform == 'teams' %}teams{% endif %}">
+            <div class="meet-icon {% if meeting.platform == 'gmeet' %}gmeet{% else %}teams-icon{% endif %}">
+                {% if meeting.platform == 'gmeet' %}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path d="M22.5 7.5L17 12l5.5 4.5V7.5z" fill="#00AC47"/>
+                    <rect x="1.5" y="5" width="15" height="14" rx="2" fill="#00BCD4"/>
+                </svg>
+                {% else %}
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <rect width="24" height="24" rx="4" fill="#5059C9"/>
+                    <path d="M13.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="#fff"/>
+                    <path d="M10 8.5H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1z" fill="#7B83EB"/>
+                </svg>
+                {% endif %}
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div class="meet-title" style="text-decoration:line-through;color:#94a3b8;">{{ meeting.title }}</div>
+                <div class="meet-meta">
+                    <span><i class="bi bi-folder me-1"></i>{{ meeting.project.title }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ meeting.scheduled_at|date:"M d, Y" }}</span>
+                    <span><i class="bi bi-clock me-1"></i>{{ meeting.scheduled_at|date:"g:i A" }}</span>
+                    <span class="meet-badge badge-past">✓ Completed</span>
+                </div>
+            </div>
+            <a href="{{ meeting.meeting_link }}" target="_blank" class="btn-join-emp past-join">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Replay
+            </a>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-camera-video-off"></i>
+        <div style="font-size:1.1rem;font-weight:700;color:#374151;margin-bottom:8px;">No meetings yet</div>
+        <div style="font-size:0.88rem;">Your project manager hasn't scheduled any meetings for your projects.</div>
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

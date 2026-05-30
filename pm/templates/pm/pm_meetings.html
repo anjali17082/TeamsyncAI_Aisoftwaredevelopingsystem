@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Meetings · Project Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+        body { background: #f0f2ff; min-height: 100vh; overflow-x: hidden; }
+
+        .sidebar {
+            width: 260px; background: #0f172a; position: fixed;
+            top: 0; left: 0; height: 100vh; padding: 2rem 1rem;
+            display: flex; flex-direction: column; z-index: 100;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+        }
+        .sidebar .logo-area { display:flex; align-items:center; gap:10px; padding-left:12px; margin-bottom:2.5rem; }
+        .sidebar .logo-area i { font-size:1.8rem; color:#6366f1; }
+        .sidebar .logo-area span { font-size:1.2rem; font-weight:700; color:white; }
+        .sidebar .nav-link { color:#cbd5e1; padding:11px 16px; border-radius:12px; font-weight:500; display:flex; align-items:center; gap:12px; transition:0.2s; margin-bottom:4px; }
+        .sidebar .nav-link i { font-size:1.15rem; width:22px; text-align:center; }
+        .sidebar .nav-link:hover { background:#1e293b; color:white; }
+        .sidebar .nav-link.active { background:linear-gradient(135deg,#6366f1,#7c3aed); color:white; box-shadow:0 8px 16px rgba(99,102,241,0.3); }
+        .sidebar .logout-section { margin-top:auto; border-top:1px solid #334155; padding-top:16px; }
+        .sidebar .logout-section .nav-link { color:#f87171; }
+        .sidebar .logout-section .nav-link:hover { background:#2d1f1f; color:#fecaca; }
+
+        .main-content { margin-left:260px; padding:2rem 2.4rem; min-height:100vh; }
+        .page-header { margin-bottom:2rem; }
+        .page-header h2 { font-weight:800; color:#1e1b4b; font-size:1.9rem; margin:0; }
+        .page-header .subtitle { color:#6366f1; font-weight:600; font-size:0.9rem; letter-spacing:0.5px; text-transform:uppercase; margin-top:4px; }
+
+        .meet-card {
+            background:white; border-radius:20px; padding:1.5rem;
+            box-shadow:0 4px 20px rgba(0,0,0,0.05); margin-bottom:1rem;
+            border-left:5px solid #6366f1; transition:0.2s;
+            display:flex; align-items:flex-start; gap:1.2rem;
+        }
+        .meet-card:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,0,0,0.1); }
+        .meet-card.teams { border-left-color:#5059C9; }
+        .meet-icon {
+            width:56px; height:56px; border-radius:16px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.5rem; flex-shrink:0;
+        }
+        .meet-icon.gmeet { background:linear-gradient(135deg,#e8f5e9,#c8e6c9); }
+        .meet-icon.teams { background:linear-gradient(135deg,#e8eaf6,#c5cae9); }
+        .meet-title { font-weight:700; color:#1e1b4b; font-size:1rem; margin-bottom:4px; }
+        .meet-meta { font-size:0.8rem; color:#64748b; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+        .meet-badge { border-radius:20px; font-size:0.72rem; font-weight:700; padding:3px 10px; }
+        .badge-gmeet { background:#e8f5e9; color:#2e7d32; }
+        .badge-teams { background:#e8eaf6; color:#283593; }
+        .badge-upcoming { background:#fef3c7; color:#92400e; }
+        .badge-past { background:#f1f5f9; color:#64748b; }
+        .btn-join {
+            background:linear-gradient(135deg,#6366f1,#7c3aed);
+            color:white; border:none; border-radius:20px;
+            padding:7px 18px; font-size:0.8rem; font-weight:600;
+            text-decoration:none; transition:0.2s; white-space:nowrap; flex-shrink:0;
+        }
+        .btn-join:hover { color:white; transform:translateY(-1px); box-shadow:0 6px 16px rgba(99,102,241,0.4); }
+        .btn-join.teams-btn { background:linear-gradient(135deg,#5059C9,#7B83EB); }
+        .empty-state { text-align:center; padding:4rem 2rem; color:#94a3b8; }
+        .empty-state i { font-size:3rem; display:block; margin-bottom:1rem; color:#c4b5fd; }
+
+        .stats-row { display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; }
+        .stat-pill {
+            background:white; border-radius:14px; padding:16px 20px;
+            box-shadow:0 4px 16px rgba(0,0,0,0.05); flex:1; min-width:140px;
+            display:flex; align-items:center; gap:12px;
+        }
+        .stat-pill .pill-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+        .stat-pill .pill-num { font-size:1.6rem; font-weight:800; line-height:1; }
+        .stat-pill .pill-label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#64748b; }
+    </style>
+</head>
+<body>
+
+{% include 'pm/sidebar_nav.html' %}
+
+<div class="main-content">
+    <div class="page-header">
+        <h2><i class="bi bi-camera-video-fill me-2" style="color:#6366f1;"></i>My Meetings</h2>
+        <div class="subtitle">All meetings you have scheduled for your projects</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#eef2ff;"><i class="bi bi-calendar-check" style="color:#6366f1;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#1e1b4b;">{{ meetings|length }}</div>
+                <div class="pill-label">Total Meetings</div>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#f0fdf4;"><i class="bi bi-clock-history" style="color:#16a34a;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#14532d;">{{ upcoming_count|default:0 }}</div>
+                <div class="pill-label">Upcoming</div>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#f5f3ff;"><i class="bi bi-camera-video" style="color:#7c3aed;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#4c1d95;">{{ gmeet_count|default:0 }}</div>
+                <div class="pill-label">Google Meet</div>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <div class="pill-icon" style="background:#e8eaf6;"><i class="bi bi-microsoft-teams" style="color:#5059C9;"></i></div>
+            <div>
+                <div class="pill-num" style="color:#283593;">{{ teams_count|default:0 }}</div>
+                <div class="pill-label">MS Teams</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── SCHEDULE MEETING SECTION ── -->
+    <div class="mt-4 mb-4">
+        <div class="card border-0 shadow-sm" style="border-radius:20px; overflow:hidden; background:white; padding:1.5rem;">
+            <div class="d-flex align-items-center mb-3">
+                <i class="bi bi-camera-video-fill me-2" style="color:#6366f1; font-size:1.2rem;"></i>
+                <h5 class="mb-0 fw-bold" style="color:#1e1b4b;">Schedule New Meeting</h5>
+            </div>
+            {% if active_projects %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" style="font-size:0.88rem;">
+                    <thead>
+                        <tr style="font-size:0.75rem;text-transform:uppercase;color:#64748b;border-bottom:2px solid #eef2ff;">
+                            <th style="font-weight:700;padding:10px 14px;">Project</th>
+                            <th style="font-weight:700;padding:10px 14px;">Team</th>
+                            <th style="font-weight:700;padding:10px 14px;text-align:right;">Quick Launch</th>
+                            <th style="font-weight:700;padding:10px 14px;text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for project in active_projects %}
+                    <tr style="border-bottom:1px solid #f1f5f9;">
+                        <td style="padding:12px 14px;">
+                            <div style="font-weight:700;color:#1e1b4b;">{{ project.title }}</div>
+                            <div style="font-size:0.75rem;color:#64748b;"><i class="bi bi-calendar3 me-1"></i>{{ project.start_date }} – {{ project.end_date }}</div>
+                        </td>
+                        <td style="padding:12px 14px;">
+                            <span style="background:#e0e7ff;color:#3730a3;font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:12px;">
+                                <i class="bi bi-people me-1"></i>{{ project.team_members.count }} members
+                            </span>
+                        </td>
+                        <td style="padding:12px 14px;text-align:right;">
+                            <a href="https://meet.google.com/new" target="_blank" title="Start Google Meet"
+                               style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid #e2e8f0;margin-right:6px;transition:0.2s;text-decoration:none;"
+                               onmouseover="this.style.background='#eef2ff';this.style.borderColor='#6366f1';"
+                               onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <path d="M22.5 7.5L17 12l5.5 4.5V7.5z" fill="#00AC47"/>
+                                    <rect x="1.5" y="5" width="15" height="14" rx="2" fill="#00BCD4"/>
+                                    <path d="M1.5 5h15v14h-15z" fill="#2196F3" opacity=".2"/>
+                                </svg>
+                            </a>
+                            <a href="https://teams.microsoft.com/l/meeting/new?subject={{ project.title|urlencode }}%20Meeting" target="_blank" title="Start Teams Meeting"
+                               style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid #e2e8f0;transition:0.2s;text-decoration:none;"
+                               onmouseover="this.style.background='#eff6ff';this.style.borderColor='#6366f1';"
+                               onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <rect width="24" height="24" rx="4" fill="#5059C9"/>
+                                    <path d="M13.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="#fff"/>
+                                    <path d="M10 8.5H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1z" fill="#7B83EB"/>
+                                    <path d="M13 9.5v6a1 1 0 0 1-1 1H9a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-4a3 3 0 0 0-3-3h-1z" fill="#fff"/>
+                                </svg>
+                            </a>
+                        </td>
+                        <td style="padding:12px 14px;text-align:right;">
+                            <button class="btn btn-sm"
+                                    style="background:linear-gradient(135deg,#6366f1,#7c3aed);color:white;padding:6px 16px;font-size:0.8rem;border-radius:25px;border:none;font-weight:600;"
+                                    onclick="openMeetingModal({{ project.id }}, '{{ project.title|escapejs }}')">
+                                <i class="bi bi-calendar-plus me-1"></i>Schedule
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:1.5rem;color:#64748b;">
+                <i class="bi bi-folder-x" style="font-size:2rem;display:block;margin-bottom:8px;"></i>
+                No active projects to schedule meetings for.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Schedule Meeting Modal -->
+    <div class="modal fade" id="scheduleMeetingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0" style="border-radius:20px;overflow:hidden;">
+                <div class="modal-header" style="background:linear-gradient(135deg,#6366f1,#7c3aed);color:white;border-bottom:none;padding:1.4rem 1.5rem;">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-camera-video-fill me-2"></i>Schedule Meeting</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="meetProjectId">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="font-size:0.85rem;color:#1e1b4b;">Project</label>
+                        <input type="text" id="meetProjectName" class="form-control" readonly
+                               style="border-radius:10px;border-color:#c4b5fd;background:#f5f3ff;font-weight:600;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="font-size:0.85rem;color:#1e1b4b;">Meeting Title</label>
+                        <input type="text" id="meetTitle" class="form-control" placeholder="e.g. Sync Up"
+                               style="border-radius:10px;border-color:#c4b5fd;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="font-size:0.85rem;color:#1e1b4b;">Platform</label>
+                        <div class="d-flex gap-3 mt-1">
+                            <label style="cursor:pointer;display:flex;align-items:center;gap:8px;background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;padding:8px 16px;flex:1;transition:0.2s;" id="gmeetLabel">
+                                <input type="radio" name="platform" value="gmeet" id="radioGmeet" checked style="accent-color:#6366f1;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M22.5 7.5L17 12l5.5 4.5V7.5z" fill="#00AC47"/>
+                                    <rect x="1.5" y="5" width="15" height="14" rx="2" fill="#2196F3"/>
+                                </svg>
+                                <span style="font-weight:600;font-size:0.85rem;">Google Meet</span>
+                            </label>
+                            <label style="cursor:pointer;display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 16px;flex:1;transition:0.2s;" id="teamsLabel">
+                                <input type="radio" name="platform" value="teams" id="radioTeams" style="accent-color:#5059C9;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <rect width="24" height="24" rx="4" fill="#5059C9"/>
+                                    <path d="M13.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="#fff"/>
+                                    <path d="M10 8.5H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1z" fill="#7B83EB"/>
+                                    <path d="M13 9.5v6a1 1 0 0 1-1 1H9a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-4a3 3 0 0 0-3-3h-1z" fill="#fff"/>
+                                </svg>
+                                <span style="font-weight:600;font-size:0.85rem;">MS Teams</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-7">
+                            <label class="form-label fw-bold" style="font-size:0.85rem;color:#1e1b4b;">Date</label>
+                            <input type="date" id="meetDate" class="form-control" style="border-radius:10px;border-color:#c4b5fd;">
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label fw-bold" style="font-size:0.85rem;color:#1e1b4b;">Time</label>
+                            <input type="time" id="meetTime" class="form-control" style="border-radius:10px;border-color:#c4b5fd;">
+                        </div>
+                    </div>
+                    <div id="meetSuccessBox" style="display:none;margin-top:14px;background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:12px;padding:12px 16px;">
+                        <div style="font-weight:700;color:#4338ca;font-size:0.88rem;margin-bottom:6px;"><i class="bi bi-check-circle-fill me-2"></i>Meeting Scheduled!</div>
+                        <div style="font-size:0.82rem;color:#4338ca;" id="meetSuccessText"></div>
+                        <a id="meetSuccessLink" href="#" target="_blank" class="btn btn-sm mt-2"
+                           style="background:#6366f1;color:white;border-radius:20px;font-size:0.8rem;">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Join Meeting
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top:none;padding:0 1.5rem 1.5rem;">
+                    <button type="button" class="btn w-100" id="scheduleMeetBtn"
+                            style="background:linear-gradient(135deg,#6366f1,#7c3aed);color:white;border-radius:25px;padding:11px;font-weight:700;">
+                        <i class="bi bi-calendar-check me-2"></i>Create Meeting & Notify Team
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Meeting List -->
+    <div class="d-flex align-items-center mb-3 mt-4">
+        <h4 class="mb-0 fw-bold" style="color:#1e1b4b;">Scheduled Meetings</h4>
+    </div>
+    {% if meetings %}
+        {% for meeting in meetings %}
+        <div class="meet-card {% if meeting.platform == 'teams' %}teams{% endif %}">
+            <div class="meet-icon {% if meeting.platform == 'gmeet' %}gmeet{% else %}teams{% endif %}">
+                {% if meeting.platform == 'gmeet' %}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M22.5 7.5L17 12l5.5 4.5V7.5z" fill="#00AC47"/>
+                    <rect x="1.5" y="5" width="15" height="14" rx="2" fill="#00BCD4"/>
+                    <path d="M1.5 5h15v14h-15z" fill="#2196F3" opacity=".2"/>
+                </svg>
+                {% else %}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <rect width="24" height="24" rx="4" fill="#5059C9"/>
+                    <path d="M13.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="#fff"/>
+                    <path d="M10 8.5H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1z" fill="#7B83EB"/>
+                    <path d="M13 9.5v6a1 1 0 0 1-1 1H9a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-4a3 3 0 0 0-3-3h-1z" fill="#fff"/>
+                </svg>
+                {% endif %}
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div class="meet-title">{{ meeting.title }}</div>
+                <div class="meet-meta">
+                    <span><i class="bi bi-folder me-1"></i>{{ meeting.project.title }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ meeting.scheduled_at|date:"M d, Y" }}</span>
+                    <span><i class="bi bi-clock me-1"></i>{{ meeting.scheduled_at|date:"g:i A" }}</span>
+                    <span><i class="bi bi-people me-1"></i>{{ meeting.notified_members.count }} notified</span>
+                    <span class="meet-badge {% if meeting.platform == 'gmeet' %}badge-gmeet{% else %}badge-teams{% endif %}">
+                        {% if meeting.platform == 'gmeet' %}🟢 Google Meet{% else %}🔵 MS Teams{% endif %}
+                    </span>
+                    <span class="meet-badge {% if meeting.is_upcoming %}badge-upcoming{% else %}badge-past{% endif %}">
+                        {% if meeting.is_upcoming %}⏰ Upcoming{% else %}✓ Past{% endif %}
+                    </span>
+                </div>
+            </div>
+            <a href="{{ meeting.meeting_link }}" target="_blank"
+               class="btn-join {% if meeting.platform == 'teams' %}teams-btn{% endif %}">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Join
+            </a>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-camera-video-off"></i>
+        <div style="font-size:1.1rem;font-weight:700;color:#374151;margin-bottom:8px;">No Meetings Yet</div>
+        <div style="font-size:0.88rem;">Go to your Scrum, Kanban, or Scrumban dashboard to schedule a meeting for a project.</div>
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── Meeting Scheduler JS ──
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function openMeetingModal(projectId, projectTitle) {
+    document.getElementById('meetProjectId').value = projectId;
+    document.getElementById('meetProjectName').value = projectTitle;
+    document.getElementById('meetTitle').value = 'Team Meeting – ' + projectTitle;
+    document.getElementById('meetSuccessBox').style.display = 'none';
+    document.getElementById('scheduleMeetBtn').disabled = false;
+    document.getElementById('scheduleMeetBtn').innerHTML = '<i class="bi bi-calendar-check me-2"></i>Create Meeting & Notify Team';
+
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    document.getElementById('meetDate').min = todayStr;
+    document.getElementById('meetDate').value = todayStr;
+    const later = new Date(today.getTime() + 30*60000);
+    document.getElementById('meetTime').value = `${String(later.getHours()).padStart(2,'0')}:${String(later.getMinutes()).padStart(2,'0')}`;
+
+    new bootstrap.Modal(document.getElementById('scheduleMeetingModal')).show();
+}
+
+document.querySelectorAll('input[name="platform"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        document.getElementById('gmeetLabel').style.background = this.value === 'gmeet' ? '#f5f3ff' : '#f8fafc';
+        document.getElementById('gmeetLabel').style.borderColor = this.value === 'gmeet' ? '#c4b5fd' : '#e2e8f0';
+        document.getElementById('teamsLabel').style.background = this.value === 'teams' ? '#eff6ff' : '#f8fafc';
+        document.getElementById('teamsLabel').style.borderColor = this.value === 'teams' ? '#6366f1' : '#e2e8f0';
+    });
+});
+
+document.getElementById('scheduleMeetBtn').addEventListener('click', function() {
+    const projectId  = document.getElementById('meetProjectId').value;
+    const title      = document.getElementById('meetTitle').value.trim();
+    const platform   = document.querySelector('input[name="platform"]:checked').value;
+    const dateVal    = document.getElementById('meetDate').value;
+    const timeVal    = document.getElementById('meetTime').value;
+
+    if (!dateVal || !timeVal) { alert('Please select a date and time.'); return; }
+    const today = new Date(); today.setHours(0,0,0,0);
+    if (new Date(dateVal) < today) { alert('Cannot schedule a meeting in the past.'); return; }
+
+    const btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Scheduling…';
+
+    fetch('/schedule-meeting/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({ project_id: projectId, platform, scheduled_at: dateVal + 'T' + timeVal, title })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'ok') {
+            const icon = data.platform === 'gmeet' ? '🟢' : '🔵';
+            document.getElementById('meetSuccessText').innerHTML =
+                `${icon} <strong>${data.title}</strong><br>📅 ${data.scheduled_at}<br>👥 ${data.members_count} member(s) notified.`;
+            document.getElementById('meetSuccessLink').href = data.meeting_link;
+            document.getElementById('meetSuccessBox').style.display = 'block';
+            btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Scheduled!';
+            
+            // Reload page after a short delay so the new meeting appears in the list
+            setTimeout(() => { window.location.reload(); }, 2000);
+        } else {
+            alert('Error: ' + data.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Create Meeting & Notify Team';
+        }
+    })
+    .catch(() => {
+        alert('Network error.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-calendar-check me-2"></i>Create Meeting & Notify Team';
+    });
+});
+</script>
+</body>
+</html>

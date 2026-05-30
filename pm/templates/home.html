@@ -1,0 +1,937 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dev System · Intelligent Project Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            /* ── Exact magenta palette sampled from Screenshot (542).png ── */
+            --bg-dark:      #2D0A3F;   /* very dark purple header bar */
+            --bg-main:      #8B1A6B;   /* dominant magenta body */
+            --bg-mid:       #7A1560;   /* slightly deeper magenta */
+            --bg-deep:      #5C0F48;   /* darkest magenta sections */
+            --shape-light:  #9E237A;   /* lighter geometric shape */
+            --shape-mid:    #6D1255;   /* mid geometric triangle */
+            --shape-bright: #A020A0;   /* vivid purple-magenta accent triangles */
+            --white:        #ffffff;
+            --text-muted:   rgba(255,255,255,0.62);
+            --border-faint: rgba(255,255,255,0.12);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ── NAVBAR (matches dark bar in reference) ── */
+        .navbar-custom {
+            background: var(--bg-dark);
+            height: 58px;
+            padding: 0 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .navbar-brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.15rem;
+            color: var(--white) !important;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.85) !important;
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 0 16px !important;
+            letter-spacing: 0.4px;
+            transition: color 0.2s;
+        }
+
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active { color: var(--white) !important; font-weight: 700; }
+
+        .navbar-toggler { border-color: rgba(255,255,255,0.3); }
+        .navbar-toggler-icon { filter: invert(1); }
+
+        /* ── HERO (the big diagonal image section) ── */
+        .hero-section {
+            position: relative;
+            background: var(--bg-main);
+            min-height: calc(100vh - 58px);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Large diagonal magenta shape behind image (matches reference) */
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-mid) 40%, var(--bg-main) 100%);
+            z-index: 0;
+        }
+
+        /* Right panel diagonal — the big image area */
+        .hero-img-panel {
+            position: absolute;
+            top: 0; right: 0;
+            width: 62%;
+            height: 100%;
+            clip-path: polygon(14% 0%, 100% 0%, 100% 100%, 0% 100%);
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .hero-img-panel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        /* Magenta tint over the photo like the reference */
+        .hero-img-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to right,
+                var(--bg-main) 0%,
+                rgba(139,26,107,0.55) 35%,
+                rgba(139,26,107,0.15) 100%
+            );
+        }
+
+        /* Top-left triangle accent (lighter magenta, reference top-left corner) */
+        .geo-tl {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 230px 230px 0 0;
+            border-color: var(--shape-light) transparent transparent transparent;
+            opacity: 0.45;
+            z-index: 2;
+        }
+
+        /* Bottom-right triangle accent */
+        .geo-br {
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 0 200px 200px;
+            border-color: transparent transparent var(--shape-mid) transparent;
+            opacity: 0.5;
+            z-index: 2;
+        }
+
+        /* Extra diagonal band (the semi-transparent strip in reference) */
+        .geo-band {
+            position: absolute;
+            top: 0; right: 30%;
+            width: 160px;
+            height: 100%;
+            background: rgba(160,32,160,0.18);
+            transform: skewX(-8deg);
+            z-index: 2;
+        }
+
+        /* ── HERO CONTENT ── */
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 28px;
+            height: 2px;
+            background: rgba(255,255,255,0.6);
+        }
+
+        .hero-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(2.8rem, 5.5vw, 4.2rem);
+            font-weight: 900;
+            line-height: 1.0;
+            letter-spacing: -1px;
+            color: var(--white);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1rem, 2.2vw, 1.45rem);
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 20px;
+        }
+
+        .hero-desc {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.62);
+            line-height: 1.8;
+            max-width: 400px;
+            margin-bottom: 36px;
+        }
+
+        /* White-outline button matching "READ MORE" in reference */
+        .btn-read-more {
+            background: transparent;
+            border: 2px solid var(--white);
+            border-radius: 50px;
+            padding: 11px 34px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.22s, color 0.22s;
+        }
+
+        .btn-read-more:hover {
+            background: var(--white);
+            color: var(--bg-main);
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            background: var(--bg-dark);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 22px 0;
+        }
+
+        .stat-value {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.45);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .stat-divider {
+            border-right: 1px solid rgba(255,255,255,0.12);
+        }
+
+        /* ── LOGIN SECTION ── */
+        .login-section {
+            background: var(--bg-deep);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-section::before {
+            content: '';
+            position: absolute;
+            top: -150px; left: -150px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(160,32,160,0.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .login-section::after {
+            content: '';
+            position: absolute;
+            bottom: -100px; right: -100px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(139,26,107,0.2) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 50px;
+            padding: 5px 16px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.75);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .section-heading-main {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.9rem, 3vw, 2.8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            color: var(--white);
+            line-height: 1.1;
+            margin-bottom: 14px;
+        }
+
+        .section-heading-main span { color: rgba(255,255,255,0.55); }
+
+        .section-desc {
+            font-size: 0.93rem;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.75;
+            max-width: 420px;
+        }
+
+        /* Login card */
+        .login-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 22px;
+            padding: 38px 34px;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
+            max-width: 420px;
+            margin-left: auto;
+        }
+
+        .login-card-icon {
+            width: 54px; height: 54px;
+            background: linear-gradient(135deg, var(--shape-bright), var(--bg-mid));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: white;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 24px rgba(160,32,160,0.45);
+        }
+
+        .login-card-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--white);
+            margin-bottom: 4px;
+        }
+
+        .login-card-sub {
+            font-size: 0.83rem;
+            color: rgba(255,255,255,0.45);
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .form-label-custom {
+            display: block;
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .input-wrap { position: relative; margin-bottom: 15px; }
+
+        .input-icon-left {
+            position: absolute;
+            left: 15px; top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.35);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 11px;
+            padding: 12px 16px 12px 42px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            color: var(--white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control-custom::placeholder { color: rgba(255,255,255,0.28); }
+
+        .form-control-custom:focus {
+            border-color: rgba(255,255,255,0.45);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-login-submit {
+            width: 100%;
+            background: var(--white);
+            color: var(--bg-main);
+            border: none;
+            border-radius: 11px;
+            padding: 13px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-login-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .divider-row {
+            display: flex; align-items: center; gap: 10px;
+            margin: 18px 0 14px;
+        }
+
+        .divider-row hr { flex: 1; border: none; border-top: 1px solid rgba(255,255,255,0.12); }
+        .divider-row span { font-size: 0.73rem; color: rgba(255,255,255,0.3); }
+
+        .register-row { text-align: center; font-size: 0.86rem; color: rgba(255,255,255,0.4); }
+
+        .register-link {
+            color: var(--white);
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.35);
+            transition: border-color 0.2s;
+        }
+
+        .register-link:hover { border-color: var(--white); }
+
+        .alert-error-custom {
+            background: rgba(239,68,68,0.14);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            color: #fca5a5;
+            margin-bottom: 16px;
+        }
+
+        .input-icon-right {
+            position: absolute;
+            right: 15px; top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.35);
+            font-size: 0.85rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            transition: color 0.2s;
+        }
+        .input-icon-right:hover { color: rgba(255,255,255,0.75); }
+
+
+        /* Quick feature tiles beside login */
+        .tile-mini {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 18px 14px;
+            text-align: center;
+        }
+
+        .tile-mini i { color: rgba(255,255,255,0.7); font-size: 1.4rem; display: block; margin-bottom: 8px; }
+
+        .tile-mini span {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── FEATURES ── */
+        .features-section {
+            background: var(--bg-mid);
+            padding: 88px 0 68px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .features-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        .section-heading {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.4px;
+            color: var(--white);
+            margin-bottom: 8px;
+        }
+
+        .section-sub { font-size: 0.93rem; color: rgba(255,255,255,0.45); margin-bottom: 52px; }
+
+        .feature-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 34px 22px;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.25s, border-color 0.25s, background 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--white);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.09);
+        }
+
+        .feature-card:hover::after { opacity: 0.6; }
+
+        .feature-icon-wrap {
+            width: 60px; height: 60px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 15px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            color: var(--white);
+            margin: 0 auto 18px;
+        }
+
+        .feature-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--white);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc { font-size: 0.87rem; color: rgba(255,255,255,0.5); line-height: 1.7; }
+
+        /* secondary mini tiles */
+        .mini-tile {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 14px;
+            padding: 22px 14px;
+            text-align: center;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .mini-tile:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.2); }
+
+        .mini-tile i { font-size: 1.5rem; color: rgba(255,255,255,0.7); display: block; margin-bottom: 10px; }
+
+        .mini-tile span {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── CTA ── */
+        .cta-section {
+            background: var(--bg-dark);
+            padding: 88px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -80px; left: 50%;
+            transform: translateX(-50%);
+            width: 700px; height: 400px;
+            background: radial-gradient(ellipse, rgba(139,26,107,0.25) 0%, transparent 70%);
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, rgba(139,26,107,0.22), rgba(160,32,160,0.14));
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 28px;
+            padding: 72px 60px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(1.7rem, 3.5vw, 2.7rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        .cta-sub { font-size: 0.98rem; color: rgba(255,255,255,0.45); margin-bottom: 34px; }
+
+        .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: 2px solid var(--white);
+            border-radius: 50px;
+            padding: 15px 52px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.87rem;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--white);
+            text-decoration: none;
+            transition: background 0.22s, color 0.22s;
+        }
+
+        .btn-cta:hover { background: var(--white); color: var(--bg-main); }
+
+        /* ── FOOTER ── */
+        .site-footer {
+            background: rgba(10,0,20,0.98);
+            border-top: 1px solid rgba(255,255,255,0.07);
+            padding: 22px 40px;
+        }
+
+        .footer-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .footer-text { font-size: 0.78rem; color: rgba(255,255,255,0.25); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 991.98px) {
+            .hero-img-panel { width: 100%; clip-path: none; }
+            .hero-img-panel img { opacity: 0.2; }
+            .hero-img-panel::after { background: rgba(139,26,107,0.7); }
+            .navbar-custom { padding: 0 20px; }
+            .login-card { margin: 0 auto; }
+        }
+
+        @media (max-width: 767.98px) {
+            .hero-section { min-height: auto; padding: 64px 0 56px; }
+            .cta-box { padding: 48px 24px; }
+            .site-footer { flex-direction: column; gap: 8px; padding: 18px 20px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container-fluid px-0">
+        <a class="navbar-brand navbar-brand-text ps-2" href="#">
+            <i class="fas fa-robot me-2" style="color:rgba(255,255,255,0.6);font-size:1rem;"></i>AI Dev System
+        </a>
+        <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav mx-auto align-items-lg-center">
+    
+            </ul>
+            <div class="d-flex align-items-center gap-2 pe-lg-2 my-2 my-lg-0">
+                <a href="{% url 'register' %}" class="btn-read-more" style="padding:7px 22px;font-size:0.75rem;">Sign Up</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero-section">
+    <!-- Geometric accents -->
+    <div class="geo-tl"></div>
+    <div class="geo-br"></div>
+    <div class="geo-band"></div>
+
+    <!-- Right image panel -->
+    <div class="hero-img-panel">
+        <img src="{% static 'images/login.png' %}" alt="AI platform illustration">
+    </div>
+
+    <div class="container position-relative" style="z-index:10;">
+        <div class="row" style="min-height:calc(100vh - 58px); align-items:center;">
+            <div class="col-lg-6 col-xl-5 py-5">
+                <div class="hero-content">
+                    <div class="hero-eyebrow">AI-Powered Platform</div>
+                    <h1 class="hero-title">Intelligent<br>Software</h1>
+                    <div class="hero-subtitle">Development System</div>
+                    <p class="hero-desc">
+                        Smart project management, predictive analytics, and seamless automation — powered by AI to supercharge your team.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#login" class="btn-read-more">
+                            Read More <i class="fas fa-chevron-right fa-xs"></i>
+                        </a>
+                        <a href="{% url 'register' %}" class="btn-read-more" style="background:rgba(255,255,255,0.12);">
+                            Get Started <i class="fas fa-arrow-right fa-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── STATS ── -->
+<div class="stats-bar">
+    <div class="container">
+        <div class="row g-0 text-center">
+            <div class="col-4 stat-divider">
+                <div class="stat-value">3x</div>
+                <div class="stat-label">Faster Delivery</div>
+            </div>
+            <div class="col-4 stat-divider">
+                <div class="stat-value">98%</div>
+                <div class="stat-label">Prediction Accuracy</div>
+            </div>
+            <div class="col-4">
+                <div class="stat-value">500+</div>
+                <div class="stat-label">Teams Onboard</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── LOGIN SECTION ── -->
+<section class="login-section" id="login">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <!-- LEFT: Copy + mini tiles -->
+            <div class="col-lg-6">
+                <div class="section-tag"><i class="fas fa-lock fa-xs me-1"></i> Secure Access</div>
+                <h2 class="section-heading-main">
+                    Sign in to your<br><span>Workspace</span>
+                </h2>
+                <p class="section-desc mb-4">
+                    Access your intelligent project dashboard. Track AI predictions, assign tasks, and generate reports — all in one place.
+                </p>
+                <div class="row g-3">
+                    <div class="col-6"><div class="tile-mini"><i class="fas fa-shield-alt"></i><span>Secure Login</span></div></div>
+                    <div class="col-6"><div class="tile-mini"><i class="fas fa-bolt"></i><span>Instant Access</span></div></div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Login form -->
+            <div class="col-lg-6">
+                <div class="login-card">
+                    <div class="login-card-icon"><i class="fas fa-robot"></i></div>
+                    <div class="login-card-title">Welcome Back</div>
+                    <div class="login-card-sub">Sign in to your account</div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            {% if 'error' in message.tags %}
+                            <div class="alert-error-custom">
+                                <i class="fas fa-exclamation-circle me-2"></i>{{ message }}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" action="{% url 'login' %}">
+                        {% csrf_token %}
+
+                        <div>
+                            <label class="form-label-custom" for="id_username">Username</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-user input-icon-left"></i>
+                                <input type="text" class="form-control-custom"
+                                    id="id_username" name="username"
+                                    required placeholder="Enter your username"
+                                    autocomplete="username">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label-custom" for="id_password">Password</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-key input-icon-left"></i>
+                                <input type="password" class="form-control-custom"
+                                    id="id_password" name="password"
+                                    required placeholder="Enter your password"
+                                    autocomplete="current-password"
+                                    style="padding-right:42px;">
+                                <button type="button" class="input-icon-right" id="toggleLoginPwd"
+                                    onclick="togglePwd('id_password','toggleLoginPwd')" tabindex="-1">
+                                    <i class="fas fa-eye" id="toggleLoginPwdIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-login-submit">
+                            Sign In &nbsp;<i class="fas fa-arrow-right fa-sm"></i>
+                        </button>
+                    </form>
+
+                    <div class="divider-row"><hr><span>New here?</span><hr></div>
+
+                    <p class="register-row">
+                        Don't have an account?
+                        <a href="{% url 'register' %}" class="register-link">Create one free</a>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="text-center mb-1">
+            <div class="section-tag d-inline-flex mb-3"><i class="fas fa-microchip fa-xs me-1"></i> Core Features</div>
+        </div>
+        <div class="text-center">
+            <h2 class="section-heading">AI-Powered Task Management</h2>
+            <p class="section-sub">Three intelligent engines that transform how your team plans, assigns, and ships work.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="feature-title">Task Duration</div>
+                    <p class="feature-desc">AI predicts accurate completion times based on historical data, team performance, and task complexity.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap"><i class="fas fa-user-check"></i></div>
+                    <div class="feature-title">Smart Assignment</div>
+                    <p class="feature-desc">Automatically match tasks to best-fit team members based on skills, workload, and availability.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap"><i class="fas fa-chart-bar"></i></div>
+                    <div class="feature-title">Project Reports</div>
+                    <p class="feature-desc">Rich real-time reports with actionable metrics, burndown charts, and velocity insights.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-4">
+            <div class="col-6 col-lg-3"><div class="mini-tile"><i class="fas fa-brain"></i><span>Smart Allocation</span></div></div>
+            <div class="col-6 col-lg-3"><div class="mini-tile"><i class="fas fa-chart-pie"></i><span>Analytics</span></div></div>
+            <div class="col-6 col-lg-3"><div class="mini-tile"><i class="fas fa-users"></i><span>Team Formation</span></div></div>
+            <div class="col-6 col-lg-3"><div class="mini-tile"><i class="fas fa-clock"></i><span>Time Tracking</span></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-box">
+            <h2 class="cta-title">Ready to boost your team's productivity?</h2>
+            <p class="cta-sub">Join hundreds of teams already shipping faster with AI.</p>
+            <a href="{% url 'register' %}" class="btn-cta">
+                Start Free Trial <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="site-footer d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="footer-brand">
+        <i class="fas fa-robot me-2" style="color:rgba(255,255,255,0.35);"></i>AI Dev System
+    </div>
+    <div class="footer-text">© 2026 AI Dev System. All rights reserved.</div>
+</footer>
+
+<script>
+    function togglePwd(inputId, btnId) {
+        const input = document.getElementById(inputId);
+        const icon  = document.querySelector('#' + btnId + ' i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+ 
+            
+

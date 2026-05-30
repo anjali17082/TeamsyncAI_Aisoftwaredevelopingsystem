@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register · AI Dev System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark:  #2D0A3F;
+            --bg-main:  #8B1A6B;
+            --bg-mid:   #7A1560;
+            --bg-deep:  #5C0F48;
+            --white:    #ffffff;
+        }
+
+        body {
+            background: var(--bg-main);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--white);
+        }
+
+        .navbar-custom {
+            background: var(--bg-dark);
+            padding: 0 40px;
+            height: 58px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .navbar-brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--white) !important;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .register-card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 22px;
+            padding: 40px 36px;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+            max-width: 580px;
+            margin: 48px auto;
+        }
+
+        .register-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 6px;
+            color: var(--white);
+        }
+
+        .register-sub {
+            font-size: 0.83rem;
+            color: rgba(255,255,255,0.45);
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.55);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            color: var(--white);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 2px;
+        }
+
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: rgba(255,255,255,0.45);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.09);
+        }
+
+        select option { background: #4a0e38; color: var(--white); }
+        textarea { height: 72px; resize: none; }
+
+        .field-group { margin-bottom: 14px; }
+        .help-text { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 3px; }
+        .error-text { font-size: 12px; color: #fca5a5; margin-top: 3px; }
+
+        .btn-register {
+            width: 100%;
+            background: var(--white);
+            color: var(--bg-main);
+            border: none;
+            border-radius: 11px;
+            padding: 13px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.2s, transform 0.15s;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-register:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .login-link {
+            display: block;
+            text-align: center;
+            font-size: 0.86rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 18px;
+        }
+
+        .login-link a {
+            color: var(--white);
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.35);
+        }
+
+        /* ── Approval Modal ── */
+        .approval-modal .modal-content {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-deep) 100%);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 22px;
+            color: var(--white);
+        }
+
+        .approval-modal .modal-header { border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .approval-modal .modal-footer { border-top: 1px solid rgba(255,255,255,0.1); }
+
+        .approval-icon {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, rgba(139,26,107,0.5), rgba(45,10,63,0.6));
+            border: 2px solid rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px;
+        }
+
+        .approval-modal .btn-close { filter: invert(1) grayscale(1) opacity(0.7); }
+
+        .btn-go-login {
+            background: var(--white);
+            color: var(--bg-main);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-go-login:hover { opacity: 0.88; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container">
+        <a class="navbar-brand navbar-brand-text" href="{% url 'home' %}">
+            <i class="fas fa-robot me-2" style="font-size:0.95rem;opacity:0.7;"></i>AI Dev System
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+<div class="register-card">
+
+    <div class="register-title">Create Account</div>
+    <div class="register-sub">Fill in the details below to request access</div>
+
+    <form method="post">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div class="field-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
+        {% if field.errors %}<div class="error-text">{{ field.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn-register">
+        <i class="fas fa-user-plus me-2"></i>Create Account
+    </button>
+
+    </form>
+
+    <span class="login-link">
+        Already have an account? <a href="{% url 'home' %}">Login</a>
+    </span>
+
+</div>
+</div>
+
+
+<!-- ── Pending Approval Modal ── -->
+<div class="modal fade approval-modal" id="approvalModal" tabindex="-1" aria-labelledby="approvalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approvalModalLabel">
+                    <i class="fas fa-clock me-2" style="color:rgba(255,255,255,0.6);"></i>Registration Received
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="approval-icon">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h5 class="fw-bold mb-2" style="font-family:'Montserrat',sans-serif;">Awaiting Admin Approval</h5>
+                <p style="color:rgba(255,255,255,0.6); font-size:0.93rem; line-height:1.7;">
+                    Your registration has been submitted successfully.<br>
+                    <strong>You can login once the admin approves your account.</strong><br>
+                    Please try again after some time.
+                </p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn-go-login" onclick="window.location='{% url 'home' %}'">
+                    <i class="fas fa-sign-in-alt me-2"></i>Go to Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Auto-open approval modal if ?registered=1 is in URL
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('registered') === '1') {
+            const modal = new bootstrap.Modal(document.getElementById('approvalModal'));
+            modal.show();
+        }
+    })();
+</script>
+</body>
+</html>

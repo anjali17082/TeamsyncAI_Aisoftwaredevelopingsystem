@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PM Calendar · Leave Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+
+        body { background: #f8fafc; overflow-x: hidden; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            position: fixed; top: 0; left: 0;
+            height: 100vh;
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+            display: flex; flex-direction: column;
+        }
+        .sidebar .logo-area {
+            display: flex; align-items: center; gap: 10px;
+            padding-left: 12px; margin-bottom: 2.5rem;
+        }
+        .sidebar .logo-area i { font-size: 1.8rem; color: #3b82f6; }
+        .sidebar .logo-area span { font-size: 1.3rem; font-weight: 600; color: white; }
+        .sidebar .nav-link {
+            color: #cbd5e1; padding: 12px 16px; border-radius: 12px;
+            font-weight: 500; display: flex; align-items: center;
+            gap: 12px; transition: 0.2s; margin-bottom: 4px;
+        }
+        .sidebar .nav-link i { font-size: 1.2rem; width: 22px; text-align: center; }
+        .sidebar .nav-link:hover { background: #1e293b; color: white; }
+        .sidebar .nav-link.active { background: #2563eb; color: white; box-shadow: 0 8px 14px -4px rgba(37,99,235,0.3); }
+        .sidebar .logout-section { margin-top: auto; padding-top: 20px; border-top: 1px solid #334155; }
+        .sidebar .logout-section .nav-link { color: #f87171; }
+        .sidebar .logout-section .nav-link:hover { background: #2d1f1f; color: #fecaca; }
+
+        /* ===== MAIN ===== */
+        .main-content { margin-left: 260px; padding: 2rem 2.2rem; min-height: 100vh; }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.8rem;
+        }
+        .page-header h2 { font-weight: 700; color: #0b1b33; font-size: 1.9rem; margin: 0; }
+
+        /* ===== CALENDAR ===== */
+        .cal-nav {
+            display: flex; align-items: center; gap: 16px; margin-bottom: 1.5rem;
+        }
+        .cal-nav a {
+            background: white; border: 1px solid #e2e8f0; color: #2563eb;
+            padding: 8px 16px; border-radius: 10px; font-weight: 600;
+            text-decoration: none; transition: 0.15s;
+        }
+        .cal-nav a:hover { background: #2563eb; color: white; }
+        .cal-nav h3 { margin: 0; font-size: 1.4rem; font-weight: 700; color: #1e2b45; }
+
+        .cal-grid {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+
+        .cal-header {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            background: #0f172a;
+        }
+        .cal-header div {
+            text-align: center; padding: 14px 4px;
+            color: #94a3b8; font-size: 0.78rem; font-weight: 700;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+
+        .cal-body { display: grid; grid-template-rows: auto; }
+        .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #f1f5f9; }
+
+        .cal-cell {
+            min-height: 130px; padding: 10px;
+            border-right: 1px solid #f1f5f9;
+            position: relative; transition: 0.15s;
+        }
+        .cal-cell:last-child { border-right: none; }
+        .cal-cell:hover { background: #fafbff; }
+
+        .cal-cell.empty { background: #f8fafc; }
+
+        .cal-cell.today {
+            background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+            border: 2px solid #2563eb !important;
+        }
+        .cal-cell.past .day-num { color: #cbd5e1; }
+
+        .day-num {
+            font-weight: 700; font-size: 0.95rem; color: #334155;
+            margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+        }
+        .today-tag {
+            background: #2563eb; color: white;
+            font-size: 0.65rem; font-weight: 700; padding: 2px 8px;
+            border-radius: 20px; letter-spacing: 0.5px;
+        }
+
+        /* Leave badges */
+        .leave-badge {
+            display: flex; align-items: center; gap: 5px;
+            padding: 4px 8px; border-radius: 8px;
+            font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;
+        }
+        .leave-badge.pending { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
+        .leave-badge.approved { background: #dcfce7; color: #14532d; border: 1px solid #bbf7d0; }
+        .leave-badge.rejected { background: #fee2e2; color: #7f1d1d; border: 1px solid #fecaca; }
+
+        /* Approve/Reject buttons */
+        .actions { display: flex; gap: 4px; margin-top: 2px; }
+        .btn-approve, .btn-reject {
+            border: none; border-radius: 6px; padding: 3px 8px;
+            font-size: 0.7rem; font-weight: 700; cursor: pointer; transition: 0.15s;
+        }
+        .btn-approve { background: #22c55e; color: white; }
+        .btn-approve:hover { background: #16a34a; }
+        .btn-reject { background: #ef4444; color: white; }
+        .btn-reject:hover { background: #dc2626; }
+
+        /* Today's absent panel */
+        .absent-panel {
+            background: white; border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            padding: 1.5rem; margin-bottom: 1.5rem;
+            border-left: 5px solid #2563eb;
+        }
+        .absent-panel h5 { font-weight: 700; color: #1e2b45; margin-bottom: 1rem; font-size: 1.1rem; }
+        .absent-item {
+            background: #f8fafc; border-radius: 12px; padding: 12px 16px;
+            margin-bottom: 10px; border: 1px solid #e9eef2;
+        }
+        .absent-item .emp-name { font-weight: 700; color: #2563eb; margin-bottom: 4px; }
+        .task-chip {
+            display: inline-block; background: #eff6ff; color: #2563eb;
+            border-radius: 20px; padding: 2px 10px; font-size: 0.75rem;
+            margin: 2px; font-weight: 500;
+        }
+        .task-chip.completed { background: #dcfce7; color: #15803d; }
+        .task-chip.in_progress { background: #fef9c3; color: #854d0e; }
+
+        /* Messages */
+        .alert { border-radius: 12px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+{% include 'pm/sidebar_nav.html' %}
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <div class="page-header">
+        <h2><i class="bi bi-calendar3 me-2" style="color:#2563eb;"></i>Leave Calendar</h2>
+        <div style="background:white;padding:8px 20px;border-radius:40px;font-weight:500;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.04);color:#2d3a5e;border:1px solid #e9eef2;">
+            <i class="bi bi-person-badge me-2"></i>Project Manager View
+        </div>
+    </div>
+
+    <!-- Django messages -->
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show">
+        {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+
+    <!-- Today's Absent Employees Panel -->
+    {% if today_absentees %}
+    <div class="absent-panel">
+        <h5><i class="bi bi-person-x-fill me-2" style="color:#ef4444;"></i>
+            Today's Absent Employees</h5>
+        {% for item in today_absentees %}
+        <div class="absent-item">
+            <div class="emp-name">
+                <i class="bi bi-person-circle me-1"></i> {{ item.employee.username }}
+                <span style="font-size:0.75rem;color:#64748b;font-weight:400;">
+                    &nbsp;· {{ item.employee.get_employee_role_display }}
+                </span>
+            </div>
+            <div>
+                {% if item.tasks %}
+                    {% for task in item.tasks %}
+                    <span class="task-chip {{ task.status }}">
+                        {{ task.title }} <span style="opacity:0.6;">({{ task.get_status_display }})</span>
+                    </span>
+                    {% endfor %}
+                {% else %}
+                    <span style="color:#94a3b8;font-size:0.8rem;">No tasks assigned.</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Calendar Navigation -->
+    <div class="cal-nav">
+        <a href="{% url 'pm_calendar' %}?year={{ prev_year }}&month={{ prev_month }}">
+            <i class="bi bi-chevron-left"></i> Prev
+        </a>
+        <h3>{{ month_name }} {{ year }}</h3>
+        <a href="{% url 'pm_calendar' %}?year={{ next_year }}&month={{ next_month }}">
+            Next <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="cal-grid">
+        <div class="cal-header">
+            <div>Sun</div><div>Mon</div><div>Tue</div>
+            <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div class="cal-body">
+            {% for week in calendar_weeks %}
+            <div class="cal-week">
+                {% for cell in week %}
+                    {% if cell.date == None %}
+                        <div class="cal-cell empty"></div>
+                    {% else %}
+                        <div class="cal-cell {% if cell.is_today %}today{% elif cell.is_past %}past{% endif %}">
+                            <div class="day-num">
+                                {{ cell.date.day }}
+                                {% if cell.is_today %}<span class="today-tag">TODAY</span>{% endif %}
+                            </div>
+
+                            {% for lr in cell.leaves %}
+                            <div>
+                                <div class="leave-badge {{ lr.status }}">
+                                    <i class="bi bi-person-fill"></i>
+                                    {{ lr.employee.username }}
+                                    &nbsp;<span style="opacity:0.7;font-weight:400;">{{ lr.get_status_display }}</span>
+                                </div>
+                                {% if lr.status == 'pending' %}
+                                <div class="actions">
+                                    <form method="POST" action="{% url 'approve_leave' lr.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="year" value="{{ year }}">
+                                        <input type="hidden" name="month" value="{{ month }}">
+                                        <button class="btn-approve" type="submit">
+                                            <i class="bi bi-check-lg"></i> Approve
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{% url 'reject_leave' lr.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="year" value="{{ year }}">
+                                        <input type="hidden" name="month" value="{{ month }}">
+                                        <button class="btn-reject" type="submit">
+                                            <i class="bi bi-x-lg"></i> Reject
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="text-align:center;color:#94a3b8;font-size:0.85rem;margin-top:2rem;">
+        <i class="bi bi-dot"></i> Approve or Reject pending leave requests directly from the calendar.
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

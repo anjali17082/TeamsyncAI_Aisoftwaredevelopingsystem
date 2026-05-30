@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrumban Dashboard · Project Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { font-family:'Inter', sans-serif; box-sizing:border-box; }
+        body { background:#fff7ed; min-height:100vh; overflow-x:hidden; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width:260px; background:#431407; position:fixed;
+            top:0; left:0; height:100vh; padding:2rem 1rem;
+            display:flex; flex-direction:column; z-index:100;
+            box-shadow:4px 0 20px rgba(0,0,0,0.1);
+        }
+        .sidebar .logo-area { display:flex; align-items:center; gap:10px; padding-left:12px; margin-bottom:2.5rem; }
+        .sidebar .logo-area i { font-size:1.8rem; color:#f97316; }
+        .sidebar .logo-area span { font-size:1.2rem; font-weight:700; color:white; }
+        .sidebar .method-badge { background:linear-gradient(135deg,#ea580c,#f97316); color:white; font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; border-radius:20px; margin-left:12px; margin-bottom:1.5rem; display:inline-block; }
+        .sidebar .nav-link { color:#fed7aa; padding:11px 16px; border-radius:12px; font-weight:500; display:flex; align-items:center; gap:12px; transition:0.2s; margin-bottom:4px; }
+        .sidebar .nav-link i { font-size:1.15rem; width:22px; text-align:center; }
+        .sidebar .nav-link:hover { background:#7c2d12; color:white; }
+        .sidebar .nav-link.active { background:linear-gradient(135deg,#ea580c,#f97316); color:white; box-shadow:0 8px 16px rgba(234,88,12,0.3); }
+        .sidebar .logout-section { margin-top:auto; border-top:1px solid #7c2d12; padding-top:16px; }
+        .sidebar .logout-section .nav-link { color:#fca5a5; }
+        .sidebar .logout-section .nav-link:hover { background:#451a03; color:#fecaca; }
+
+        /* ── MAIN ── */
+        .main-content { margin-left:260px; padding:2rem 2.4rem; min-height:100vh; }
+
+        .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; }
+        .page-header h2 { font-weight:800; color:#7c2d12; font-size:1.9rem; margin:0; }
+        .page-header .subtitle { color:#ea580c; font-weight:600; font-size:0.9rem; letter-spacing:0.5px; text-transform:uppercase; margin-top:4px; }
+
+        /* ── STAT CARDS ── */
+        .stat-card { border-radius:20px; padding:1.4rem 1.6rem; border:none; transition:0.2s ease; height:100%; box-shadow:0 4px 20px rgba(0,0,0,0.05); }
+        .stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(0,0,0,0.1); }
+        .stat-card .stat-icon { width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:14px; }
+        .stat-card .stat-label { font-size:0.78rem; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; margin-bottom:4px; }
+        .stat-card .stat-num { font-size:2.4rem; font-weight:800; line-height:1.1; }
+
+        .sc-orange { background:linear-gradient(135deg,#ffedd5,#fed7aa); }
+        .sc-orange .stat-icon { background:#ea580c; color:white; }
+        .sc-orange .stat-label { color:#c2410c; }
+        .sc-orange .stat-num { color:#7c2d12; }
+        .sc-purple { background:linear-gradient(135deg,#f3e8ff,#e9d5ff); }
+        .sc-purple .stat-icon { background:#9333ea; color:white; }
+        .sc-purple .stat-label { color:#7e22ce; }
+        .sc-purple .stat-num { color:#581c87; }
+        .sc-amber { background:linear-gradient(135deg,#fffbeb,#fef3c7); }
+        .sc-amber .stat-icon { background:#d97706; color:white; }
+        .sc-amber .stat-label { color:#b45309; }
+        .sc-amber .stat-num { color:#78350f; }
+        .sc-green { background:linear-gradient(135deg,#f0fdf4,#dcfce7); }
+        .sc-green .stat-icon { background:#16a34a; color:white; }
+        .sc-green .stat-label { color:#15803d; }
+        .sc-green .stat-num { color:#14532d; }
+
+        /* ── SCRUMBAN BOARD ── */
+        .board { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; margin-bottom:2rem; }
+        .board-col { background:white; border-radius:20px; padding:1.2rem; box-shadow:0 4px 20px rgba(0,0,0,0.04); min-height:360px; }
+        .board-col-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.8rem; }
+        .board-col-title { font-weight:700; font-size:0.85rem; letter-spacing:0.5px; text-transform:uppercase; }
+        
+        .wip-badge { font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:20px; }
+        .wip-ok { background:#ffedd5; color:#c2410c; }
+        .wip-warn { background:#fef3c7; color:#92400e; }
+        .wip-over { background:#fee2e2; color:#991b1b; }
+        .wip-none { background:#f1f5f9; color:#475569; }
+
+        .col-backlog { border-top:3px solid #94a3b8; }
+        .col-backlog .board-col-title { color:#475569; }
+        .col-selected { border-top:3px solid #6366f1; }
+        .col-selected .board-col-title { color:#4338ca; }
+        .col-inprog { border-top:3px solid #ea580c; }
+        .col-inprog .board-col-title { color:#c2410c; }
+        .col-done { border-top:3px solid #22c55e; }
+        .col-done .board-col-title { color:#15803d; }
+
+        .wip-limit-bar { display:flex; align-items:center; gap:6px; margin-bottom:12px; font-size:0.72rem; color:#64748b; }
+        .wip-limit-bar .wip-track { flex:1; height:5px; background:#f1f5f9; border-radius:3px; overflow:hidden; }
+        .wip-limit-bar .wip-fill { height:100%; border-radius:3px; }
+
+        .task-card { background:#f8fafc; border-radius:12px; padding:0.9rem 1rem; margin-bottom:0.75rem; border:1px solid #e2e8f0; transition:0.15s; cursor:pointer; }
+        .task-card:hover { transform:translateX(3px); box-shadow:0 4px 12px rgba(0,0,0,0.08); border-color:#fed7aa; }
+        .task-card .task-title { font-weight:600; font-size:0.85rem; color:#1e293b; margin-bottom:6px; }
+        .task-card .task-meta { font-size:0.72rem; color:#94a3b8; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+        
+        .priority-tag { font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:6px; }
+        .p-high { background:#fee2e2; color:#b91c1c; }
+        .p-med { background:#fef3c7; color:#92400e; }
+        .p-low { background:#dcfce7; color:#166534; }
+        .empty-col { color:#94a3b8; font-size:0.82rem; text-align:center; padding:2rem 0; }
+
+        /* ── METRIC CARDS ── */
+        .metric-card { background:white; border-radius:20px; padding:1.5rem; box-shadow:0 4px 20px rgba(0,0,0,0.04); height:100%; border:1px solid #fff7ed; }
+        .metric-title { font-weight:700; font-size:1rem; color:#7c2d12; margin-bottom:1rem; display:flex; align-items:center; gap:8px; }
+        .metric-title i { color:#ea580c; }
+
+        .cycle-number { font-size:3rem; font-weight:800; color:#ea580c; line-height:1; }
+        .cycle-unit { font-size:0.85rem; color:#c2410c; font-weight:600; }
+
+        .flow-bar { display:flex; height:28px; border-radius:8px; overflow:hidden; margin-bottom:8px; }
+        .flow-seg { display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:700; color:white; transition:0.5s; }
+
+        .btn-scrumban-primary { background:linear-gradient(135deg,#ea580c,#f97316); color:white; border:none; border-radius:25px; padding:10px 22px; font-weight:600; font-size:0.88rem; transition:0.2s; box-shadow:0 4px 14px rgba(234,88,12,0.35); }
+        .btn-scrumban-primary:hover { transform:translateY(-1px); box-shadow:0 8px 20px rgba(234,88,12,0.45); color:white; }
+        .btn-scrumban-outline { background:transparent; color:#ea580c; border:2px solid #ea580c; border-radius:25px; padding:8px 20px; font-weight:600; font-size:0.85rem; transition:0.2s; }
+        .btn-scrumban-outline:hover { background:#ea580c; color:white; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+{% include 'pm/sidebar_nav.html' %}
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-bezier2 me-2" style="color:#ea580c;"></i>Scrumban Dashboard</h2>
+            <div class="subtitle">Scrum structure • Kanban continuous flow</div>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <!-- Project Selector -->
+            <div class="dropdown me-2">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="border-radius:25px;font-weight:600;">
+                    <i class="bi bi-folder me-1"></i> {{ selected_project.title|default:"Select Project" }}
+                </button>
+                <ul class="dropdown-menu">
+                    {% for proj in projects %}
+                        <li><a class="dropdown-item" href="{% url 'scrumban_dashboard_with_id' proj.id %}">{{ proj.title }}</a></li>
+                    {% empty %}
+                        <li><span class="dropdown-item text-muted">No active projects</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <button class="btn btn-scrumban-outline" data-bs-toggle="modal" data-bs-target="#createTodoListModal">
+                <i class="bi bi-list-check me-1"></i> Create To Do List
+            </button>
+            <button class="btn btn-scrumban-primary" data-bs-toggle="modal" data-bs-target="#addBacklogModal">
+                <i class="bi bi-plus-circle me-1"></i> Add Backlog
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Backlog Modal -->
+    <div class="modal fade" id="addBacklogModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius:16px; border:none;">
+                <div class="modal-header" style="background:#fff7ed; border-bottom:1px solid #fed7aa; border-radius:16px 16px 0 0;">
+                    <h5 class="modal-title" style="color:#c2410c; font-weight:700;"><i class="bi bi-plus-circle me-2"></i>Add Backlog</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{% url 'add_scrumban_backlog' %}">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        {{ form.as_p }}
+                    </div>
+                    <div class="modal-footer" style="border-top:none;">
+                        <button type="submit" class="btn btn-scrumban-primary w-100">Save to Backlog</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create To Do List Modal -->
+    <div class="modal fade" id="createTodoListModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="border-radius:16px; border:none;">
+                <div class="modal-header" style="background:#f3e8ff; border-bottom:1px solid #e9d5ff; border-radius:16px 16px 0 0;">
+                    <h5 class="modal-title" style="color:#7e22ce; font-weight:700;"><i class="bi bi-list-check me-2"></i>Create To Do List</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{% url 'create_todo_list' %}">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        <p class="text-muted" style="font-size:0.9rem;">Select items from the Backlog to push directly into the active To Do queue for the team.</p>
+                        <div class="list-group">
+                            {% for task in backlog_tasks %}
+                            <label class="list-group-item d-flex gap-3 align-items-center" style="cursor:pointer;">
+                                <input class="form-check-input flex-shrink-0" type="checkbox" name="task_ids" value="{{ task.id }}" style="font-size:1.3em;">
+                                <div>
+                                    <div style="font-weight:600; color:#1e293b;">{{ task.title }}</div>
+                                    <div style="font-size:0.75rem; color:#64748b;">
+                                        {% if task.priority == 'high' %}<span class="badge bg-danger rounded-pill">High</span>
+                                        {% elif task.priority == 'medium' %}<span class="badge bg-warning text-dark rounded-pill">Medium</span>
+                                        {% else %}<span class="badge bg-success rounded-pill">Low</span>{% endif %}
+                                        - {{ task.description|truncatechars:50 }}
+                                    </div>
+                                </div>
+                            </label>
+                            {% empty %}
+                            <div class="text-center py-4 text-muted">No backlog items available.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top:none;">
+                        <button type="submit" class="btn btn-scrumban-outline w-100" style="background:#9333ea; color:white; border-color:#9333ea;">Push Selected to To Do</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card sc-orange">
+                <div class="stat-icon"><i class="bi bi-briefcase"></i></div>
+                <div class="stat-label">Scrumban Projects</div>
+                <div class="stat-num">{{ total_projects|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card sc-purple">
+                <div class="stat-icon"><i class="bi bi-inbox"></i></div>
+                <div class="stat-label">Backlog Cards</div>
+                <div class="stat-num">{{ pending_count|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card sc-amber">
+                <div class="stat-icon"><i class="bi bi-arrow-right-circle"></i></div>
+                <div class="stat-label">In Progress</div>
+                <div class="stat-num">{{ inprogress_count|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card sc-green">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-label">Done</div>
+                <div class="stat-num">{{ completed_count|default:0 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRUMBAN BOARD -->
+    <div class="board">
+
+        <!-- Backlog -->
+        <div class="board-col col-backlog sortable-col" data-status="backlog">
+            <div class="board-col-header">
+                <span class="board-col-title">📥 Backlog</span>
+                <span class="wip-badge wip-none">{{ backlog_tasks|length }}</span>
+            </div>
+            <div class="wip-limit-bar">
+                <span>WIP Limit: None (Ordered)</span>
+                {% with cnt=backlog_tasks|length %}
+                <div class="wip-track"><div class="wip-fill" style="width:{% widthratio cnt 10 100 %}%;background:#94a3b8;"></div></div>
+                {% endwith %}
+            </div>
+            {% for task in backlog_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    {% if task.priority == 'high' %}
+                        <span class="priority-tag p-high">High Priority</span>
+                    {% elif task.priority == 'medium' %}
+                        <span class="priority-tag p-med">Med Priority</span>
+                    {% else %}
+                        <span class="priority-tag p-low">Low Priority</span>
+                    {% endif %}
+                    <span style="font-weight:700;color:#cbd5e1;font-size:0.75rem;">Sprint Ready</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:6px;"></i>Product backlog empty</div>
+            {% endfor %}
+        </div>
+        
+        <!-- Selected (To Do) -->
+        <div class="board-col col-selected sortable-col" data-status="todo">
+            <div class="board-col-header">
+                <span class="board-col-title">🎯 Selected (To Do)</span>
+                <span class="wip-badge wip-ok">{{ todo_tasks|length }}</span>
+            </div>
+            <div class="wip-limit-bar">
+                <span>WIP Limit: None</span>
+                {% with cnt=todo_tasks|length %}
+                <div class="wip-track"><div class="wip-fill" style="width:{% widthratio cnt 10 100 %}%;background:#6366f1;"></div></div>
+                {% endwith %}
+            </div>
+            {% for task in todo_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    {% if task.priority == 'high' %}
+                        <span class="priority-tag p-high">High</span>
+                    {% elif task.priority == 'medium' %}
+                        <span class="priority-tag p-med">Med</span>
+                    {% else %}
+                        <span class="priority-tag p-low">Low</span>
+                    {% endif %}
+                    <i class="bi bi-person ms-auto"></i>
+                    {% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-hand-index-thumb" style="font-size:1.5rem;display:block;margin-bottom:6px;color:#6366f1;"></i>Pull from backlog to plan</div>
+            {% endfor %}
+        </div>
+
+        <!-- In Progress (WIP=3) -->
+        <div class="board-col col-inprog sortable-col" data-status="in_progress">
+            <div class="board-col-header">
+                <span class="board-col-title">⚡ In Progress</span>
+                {% with cnt=inprogress_tasks|length %}
+                <span class="wip-badge {% if cnt >= 3 %}wip-over{% elif cnt >= 2 %}wip-warn{% else %}wip-ok{% endif %}">
+                    {{ cnt }}/3
+                </span>
+                {% endwith %}
+            </div>
+            <div class="wip-limit-bar">
+                <span>WIP Limit: 3</span>
+                {% with cnt=inprogress_tasks|length %}
+                <div class="wip-track"><div class="wip-fill" style="width:{% widthratio cnt 3 100 %}%;background:{% if cnt >= 3 %}#ef4444{% elif cnt >= 2 %}#f59e0b{% else %}#ea580c{% endif %};"></div></div>
+                {% endwith %}
+            </div>
+            {% for task in inprogress_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta">
+                    {% if task.priority == 'high' %}
+                        <span class="priority-tag p-high">High</span>
+                    {% elif task.priority == 'medium' %}
+                        <span class="priority-tag p-med">Med</span>
+                    {% else %}
+                        <span class="priority-tag p-low">Low</span>
+                    {% endif %}
+                    <i class="bi bi-person ms-auto"></i>
+                    {% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-arrow-right-circle" style="font-size:1.5rem;display:block;margin-bottom:6px;color:#f59e0b;"></i>Pull from selected</div>
+            {% endfor %}
+        </div>
+
+        <!-- Done -->
+        <div class="board-col col-done sortable-col" data-status="completed">
+            <div class="board-col-header">
+                <span class="board-col-title">✅ Done</span>
+                <span class="wip-badge wip-none">{{ done_tasks|length }}</span>
+            </div>
+            <div class="wip-limit-bar">
+                <span>Completed items</span>
+                {% with total=todo_tasks|length|add:inprogress_tasks|length|add:done_tasks|length cnt=done_tasks|length %}
+                <div class="wip-track"><div class="wip-fill" style="width:{% if total > 0 %}{% widthratio cnt total 100 %}{% else %}0{% endif %}%;background:#22c55e;"></div></div>
+                {% endwith %}
+            </div>
+            {% for task in done_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}" style="opacity:0.7;">
+                <div class="task-title" style="text-decoration:line-through;color:#94a3b8;">{{ task.title }}</div>
+                <div class="task-meta"><i class="bi bi-check-circle" style="color:#22c55e;"></i> Done</div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-trophy" style="font-size:1.5rem;display:block;margin-bottom:6px;color:#22c55e;"></i>Ship features here</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Metrics Row -->
+    <div class="row g-3">
+
+        <!-- Cycle Time -->
+        <div class="col-lg-3">
+            <div class="metric-card text-center">
+                <div class="metric-title justify-content-center"><i class="bi bi-stopwatch"></i>Lead Time</div>
+                <div class="cycle-number mt-3">{{ avg_lead_time|default:0|floatformat:1 }}</div>
+                <div class="cycle-unit">days per feature</div>
+                <div style="font-size:0.75rem;color:#94a3b8;margin-top:12px;">
+                    Measures time from <em>Backlog Creation</em> to <em>Done</em>.
+                </div>
+                <div class="mt-3 p-2 rounded-3" style="background:#ffedd5;font-size:0.78rem;color:#c2410c;font-weight:600;">
+                    <i class="bi bi-arrow-down-circle me-1"></i> 15% faster this month
+                </div>
+            </div>
+        </div>
+
+        <!-- Throughput Chart -->
+        <div class="col-lg-5">
+            <div class="metric-card">
+                <div class="metric-title"><i class="bi bi-graph-up-arrow"></i>Velocity & Throughput</div>
+                <canvas id="velocityChart" height="150"></canvas>
+            </div>
+        </div>
+
+        <!-- Cumulative Flow & Rules -->
+        <div class="col-lg-4">
+            <div class="metric-card">
+                <div class="metric-title"><i class="bi bi-bar-chart-steps"></i>Flow Analytics</div>
+                <div class="mb-2" style="font-size:0.78rem;color:#64748b;">Distribution of work</div>
+                <div class="flow-bar" style="margin-bottom:4px;">
+                    <div class="flow-seg" style="width:{{ pct_backlog|default:0 }}%;background:#94a3b8;">Backlog</div>
+                    <div class="flow-seg" style="width:{{ pct_todo|default:0 }}%;background:#6366f1;">Selected</div>
+                    <div class="flow-seg" style="width:{{ pct_inprog|default:0 }}%;background:#ea580c;">In Prog</div>
+                    <div class="flow-seg" style="width:{{ pct_done|default:0 }}%;background:#22c55e;">Done</div>
+                </div>
+                <div class="d-flex gap-2 mt-3 flex-wrap" style="font-size:0.72rem;">
+                    <span style="background:#f8fafc;padding:3px 10px;border-radius:8px;color:#475569;"><span style="color:#94a3b8;">●</span> Backlog {{ pct_backlog|default:0 }}%</span>
+                    <span style="background:#f8fafc;padding:3px 10px;border-radius:8px;color:#475569;"><span style="color:#6366f1;">●</span> Selected {{ pct_todo|default:0 }}%</span>
+                    <span style="background:#f8fafc;padding:3px 10px;border-radius:8px;color:#475569;"><span style="color:#ea580c;">●</span> In Prog {{ pct_inprog|default:0 }}%</span>
+                    <span style="background:#f8fafc;padding:3px 10px;border-radius:8px;color:#475569;"><span style="color:#22c55e;">●</span> Done {{ pct_done|default:0 }}%</span>
+                </div>
+                <hr style="border-color:#ffedd5;">
+                <div style="font-size:0.78rem;font-weight:700;color:#7c2d12;margin-bottom:6px;">Scrumban Hybrid Rules</div>
+                <div style="font-size:0.75rem;color:#64748b;line-height:1.6;">
+                    ✦ Keep a prioritized product backlog.<br>
+                    ✦ Pull items to 'Selected' when WIP drops.<br>
+                    ✦ Adhere rigidly to WIP limits in active phases.<br>
+                    ✦ No strict sprints; use on-demand planning.<br>
+                    ✦ Track Lead Time instead of Sprint Velocity.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script>
+// Drag and Drop Flow
+const sortableCols = document.querySelectorAll('.sortable-col');
+sortableCols.forEach(col => {
+    new Sortable(col, {
+        group: 'shared',
+        animation: 150,
+        ghostClass: 'bg-light',
+        filter: '.empty-col, .board-col-header, .wip-limit-bar',
+        onEnd: function (evt) {
+            const itemEl = evt.item;
+            const toCol = evt.to;
+            const taskId = itemEl.getAttribute('data-task-id');
+            const newStatus = toCol.getAttribute('data-status');
+            
+            if (taskId && newStatus && evt.from !== evt.to) {
+                fetch(`/task/update/${taskId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ status: newStatus, task_id: taskId })
+                }).then(res => res.json()).then(data => {
+                    if(data.status !== 'success') { console.error('Failed to update task', data); }
+                });
+            }
+        },
+    });
+});
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Velocity & Throughput Chart (Line + Bar Hybrid)
+const vCtx = document.getElementById('velocityChart').getContext('2d');
+new Chart(vCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ scrumban_weeks|safe|default:"[]" }},
+        datasets: [
+            {
+                type: 'line',
+                label: 'Lead Time (Days)',
+                data: {{ scrumban_lead_times|safe|default:"[]" }},
+                borderColor: '#9333ea',
+                backgroundColor: '#9333ea',
+                borderWidth: 2,
+                pointRadius: 4,
+                yAxisID: 'y1',
+                tension: 0.3
+            },
+            {
+                type: 'bar',
+                label: 'Items Delivered',
+                data: {{ scrumban_delivered|safe|default:"[]" }},
+                backgroundColor: 'rgba(234,88,12,0.85)',
+                borderRadius: 4,
+                yAxisID: 'y'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { 
+                position: 'top',
+                labels: { font: { size: 10 }, usePointStyle: true, boxWidth: 8 }
+            }
+        },
+        scales: {
+            y: { 
+                type: 'linear', display: true, position: 'left',
+                grid: { color:'#ffedd5' }, ticks: { font:{ size:10 } },
+                title: { display:true, text:'Items', font:{size:10, weight:'bold'} }
+            },
+            y1: { 
+                type: 'linear', display: true, position: 'right',
+                grid: { drawOnChartArea: false }, ticks: { font:{ size:10 } },
+                title: { display:true, text:'Days', font:{size:10, weight:'bold'} }
+            },
+            x: { grid: { display:false }, ticks: { font:{ size:10 } } }
+        }
+    }
+});
+</script>
+</body>
+</html>

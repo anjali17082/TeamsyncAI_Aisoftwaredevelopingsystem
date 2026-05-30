@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Employee Search Bot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .main-card {
+            max-width: 960px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .bot-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .bot-header .bot-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 30px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .bot-header h2 {
+            color: white;
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .bot-header p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .search-group input {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-group input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .search-group input:focus {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-search {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .hint-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .hint-chip {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hint-chip:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+            color: white;
+        }
+
+        /* ---------- Employee Profile Header ---------- */
+        .employee-header {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .employee-avatar {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .employee-info h4 {
+            color: white;
+            font-weight: 700;
+            margin: 0 0 4px;
+            font-size: 1.2rem;
+        }
+
+        .employee-info .badge-role {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .employee-info .badge-avail {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .avail-free {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .avail-occupied {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* ---------- AI Cards ---------- */
+        .ai-section-title {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .ai-card {
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .resume-card {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .resume-card::before {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .project-card {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .project-card::before {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .ai-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .ai-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .resume-icon {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .project-icon {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .ai-card-header h5 {
+            color: white;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .ai-badge {
+            margin-left: auto;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .ai-badge-green {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .ai-badge-amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .ai-card p {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.92rem;
+            line-height: 1.75;
+            margin: 0;
+            white-space: pre-line;
+        }
+
+        /* ---------- Search Results ---------- */
+        .results-title {
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-badge {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.75rem;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+        }
+
+        .result-card:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateX(4px);
+        }
+
+        .result-avatar {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .result-info .name {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .result-info .detail {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.82rem;
+        }
+
+        .result-info .skills-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.82rem;
+            margin-top: 4px;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .no-result i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* Loading animation */
+        .ai-loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(99, 102, 241, 0.2);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-card">
+
+        <a href="{% url 'pm_dashboard' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <div class="bot-header">
+            <div class="bot-icon"><i class="fas fa-robot"></i></div>
+            <h2>AI Employee Search Bot</h2>
+            <p>Search employees by role or skill — or get an AI-powered profile analysis</p>
+        </div>
+
+        <form method="GET" id="searchForm">
+            <div class="search-group">
+                <input type="text" name="query" id="queryInput"
+                    placeholder="e.g.  summary of rahul  |  find backend developer  |  report of alice"
+                    value="{{ request.GET.query|default:'' }}" autocomplete="off">
+                <button type="submit" class="btn-search" onclick="showLoading()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+
+        <div class="hint-chips">
+            <span class="hint-chip" onclick="openSearchModal('employee')">📄 Summary / Performance of Employee</span>
+            <span class="hint-chip" onclick="openSearchModal('project')">📊 Project Report</span>
+            <span class="hint-chip" onclick="setQuery('find frontend developer')">🎨 Frontend Devs</span>
+            <span class="hint-chip" onclick="setQuery('find backend developer')">⚙️ Backend Devs</span>
+            <span class="hint-chip" onclick="setQuery('find qa')">🧪 QA Engineers</span>
+            <span class="hint-chip" onclick="setQuery('find devops')">🚀 DevOps</span>
+            <span class="hint-chip" onclick="setQuery('find business analyst')">📈 Business Analysts</span>
+        </div>
+
+        <!-- ── Autocomplete Search Modal ── -->
+        <div id="searchModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;align-items:center;justify-content:center;">
+            <div style="background:#1e1b4b;border:1px solid rgba(255,255,255,0.18);border-radius:18px;padding:32px 28px;width:100%;max-width:460px;box-shadow:0 24px 60px rgba(0,0,0,0.6);">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+                    <h5 id="modalTitle" style="color:#fff;font-weight:700;margin:0;">Select</h5>
+                    <button onclick="closeSearchModal()" style="background:none;border:none;color:rgba(255,255,255,0.5);font-size:1.2rem;cursor:pointer;">&times;</button>
+                </div>
+                <input id="modalInput" list="modalDatalist" type="text" autocomplete="off"
+                    style="width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:12px 16px;color:#fff;font-size:0.95rem;outline:none;margin-bottom:6px;"
+                    placeholder="Type to search…"
+                    oninput="filterModalList(this.value)">
+                <datalist id="modalDatalist"></datalist>
+                <!-- Dropdown list -->
+                <div id="modalDropdown" style="max-height:200px;overflow-y:auto;margin-top:4px;"></div>
+                <div style="margin-top:16px;text-align:right;">
+                    <button onclick="closeSearchModal()" style="background:rgba(255,255,255,0.1);border:none;color:rgba(255,255,255,0.6);border-radius:8px;padding:8px 18px;cursor:pointer;margin-right:8px;">Cancel</button>
+                    <button id="modalConfirmBtn" onclick="confirmModalSearch()" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;color:#fff;border-radius:8px;padding:8px 22px;font-weight:700;cursor:pointer;">Search</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="ai-loading" id="loadingSpinner">
+            <div class="spinner"></div>
+            <div id="loadingText">AI is analyzing employee data…</div>
+        </div>
+
+        <!-- ===== AI ANALYTICS SECTION ===== -->
+        {% if employee %}
+        <div class="employee-header">
+            <div class="employee-avatar">{{ employee.username|first|upper }}</div>
+            <div class="employee-info">
+                <h4>{{ employee.username }}</h4>
+                <span class="badge-role">{{ employee.get_employee_role_display }}</span>
+                {% if employee.availability == 'free' %}
+                <span class="badge-avail avail-free"><i class="fas fa-circle" style="font-size:8px;"></i> Free</span>
+                {% else %}
+                <span class="badge-avail avail-occupied"><i class="fas fa-circle" style="font-size:8px;"></i>
+                    Occupied</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if resume_summary %}
+        <div class="ai-section-title"><i class="fas fa-brain" style="margin-right:6px;"></i> AI Analytics
+            <!-- {% if ai_source == 'ollama' %}
+        <span style="background:rgba(99,102,241,0.15);color:#818cf8;border:1px solid rgba(99,102,241,0.3);
+                     padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;margin-left:8px;">
+            🦙 Powered by Ollama
+        </span>
+        {% elif ai_source == 'gemini' %}
+        <span style="background:rgba(66,133,244,0.15);color:#4285f4;border:1px solid rgba(66,133,244,0.3);
+                     padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;margin-left:8px;">
+            ✦ Powered by 
+        </span>
+        {% elif ai_source == 'local' %}
+        <span style="background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.3);
+                     padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;margin-left:8px;">
+            ⚙ Local AI Engine
+        </span>
+        {% endif %} -->
+        </div>
+
+        <div class="ai-card resume-card">
+            <div class="ai-card-header">
+                <div class="ai-card-icon resume-icon"><i class="fas fa-id-card"></i></div>
+                <h5>Resume Summary</h5>
+                <span class="ai-badge ai-badge-green">✦ AI Generated</span>
+            </div>
+            <p>{{ resume_summary }}</p>
+        </div>
+        {% endif %}
+
+        {% if project_report %}
+        <div class="ai-section-title"><i class="fas fa-brain" style="margin-right:6px;"></i> AI Analytics</div>
+        <div class="ai-card project-card">
+            <div class="ai-card-header">
+                <div class="ai-card-icon project-icon"><i class="fas fa-chart-bar"></i></div>
+                <h5>Project Performance Report</h5>
+                <span class="ai-badge ai-badge-amber">✦ AI Generated</span>
+            </div>
+            <p>{{ project_report }}</p>
+        </div>
+        {% endif %}
+
+        {% if project_ai_report %}
+        <!-- PROJECT REPORT FROM AI BOT -->
+        <div class="ai-section-title"><i class="fas fa-folder-open" style="margin-right:6px;"></i> Project Report</div>
+        {% if project_result %}
+        <div
+            style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:16px;padding:18px 22px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div
+                    style="width:44px;height:44px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;flex-shrink:0;">
+                    <i class="fas fa-folder"></i>
+                </div>
+                <div>
+                    <div style="color:white;font-weight:700;font-size:1.1rem;">{{ project_result.title }}</div>
+                    <div style="color:rgba(255,255,255,0.5);font-size:0.82rem;">
+                        {{ project_result.technology }} &nbsp;·&nbsp;
+                        {% if project_result.status == 'active' %}
+                        <span style="color:#10b981;">● Active</span>
+                        {% else %}
+                        <span style="color:#9ca3af;">● Completed</span>
+                        {% endif %}
+                        &nbsp;·&nbsp; {{ project_result.start_date }} – {{ project_result.end_date }}
+                    </div>
+                    <div style="margin-top:6px;">
+                        {% for mem in project_result.team_members.all %}
+                        <span style="background:rgba(99,102,241,0.2);color:#a5b4fc;border-radius:20px;padding:2px 10px;font-size:0.75rem;margin-right:4px;">{{ mem.username }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <a href="{% url 'project_report' project_result.pk %}"
+                    style="margin-left:auto;background:rgba(99,102,241,0.2);color:#818cf8;border:1px solid rgba(99,102,241,0.3);padding:6px 16px;border-radius:20px;font-size:0.82rem;text-decoration:none;font-weight:600;">
+                    <i class="fas fa-eye me-1"></i> Full Report
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        <div class="ai-card" style="background:rgba(99,102,241,0.05);border:1px solid rgba(99,102,241,0.2);">
+            <div class="ai-card-header">
+                <div class="ai-card-icon" style="background:rgba(99,102,241,0.2);color:#818cf8;"><i
+                        class="fas fa-robot"></i></div>
+                <h5>AI Project Analysis</h5>
+                <span class="ai-badge"
+                    style="background:rgba(99,102,241,0.15);color:#818cf8;border:1px solid rgba(99,102,241,0.3);">✦ AI
+                    Generated</span>
+            </div>
+            <p>{{ project_ai_report }}</p>
+        </div>
+        {% endif %}
+
+
+        {% if not resume_summary and resume_summary is not None %}
+        <div class="no-result">
+            <i class="fas fa-user-slash"></i>
+            Employee not found. Please check the name and try again.
+        </div>
+        {% endif %}
+
+        <!-- ===== SEARCH RESULTS ===== -->
+        {% if results %}
+        <div class="results-title">
+            <i class="fas fa-users"></i>
+            Recommended Employees
+            <span class="result-badge">{{ results|length }} found</span>
+        </div>
+
+        {% for emp in results %}
+        <div class="result-card">
+            <div class="result-avatar">{{ emp.username|first|upper }}</div>
+            <div class="result-info">
+                <div class="name">{{ emp.username }}</div>
+                <div class="detail">{{ emp.get_employee_role_display }}
+                    &nbsp;·&nbsp;
+                    {% if emp.availability == 'free' %}
+                    <span style="color:#10b981;">● Free</span>
+                    {% else %}
+                    <span style="color:#f59e0b;">● Occupied</span>
+                    {% endif %}
+                </div>
+                {% if emp.skills %}
+                <div class="skills-text">🛠 {{ emp.skills }}</div>
+                {% endif %}
+                {% if emp.work_experience %}
+                <div class="skills-text">💼 {{ emp.work_experience }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        {% elif request.GET.query and not resume_summary and not project_report %}
+        <div class="no-result">
+            <i class="fas fa-search"></i>
+            No employees found for "<strong>{{ request.GET.query }}</strong>"
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* ── Hint chips ── */
+        function setQuery(text) {
+            const input = document.getElementById('queryInput');
+            input.value = text;
+            input.focus();
+            input.setSelectionRange(text.length, text.length);
+        }
+
+        function showLoading() {
+            const q = document.getElementById('queryInput').value.toLowerCase();
+            const spinner = document.getElementById('loadingSpinner');
+            const text = document.getElementById('loadingText');
+            if (q.includes('summary') || q.includes('report') || q.includes('profile') || q.includes('performance')) {
+                spinner.style.display = 'block';
+                text.innerText = q.includes('project') ? 'AI is analyzing project data…' : 'AI is analyzing employee data…';
+            }
+        }
+
+        /* ── Autocomplete Modal ── */
+        const projectNames = [{% for p in quick_projects %}"{{ p.title|escapejs }}",{% endfor %}];
+        const employeeNames = [{% for e in all_employees %}"{{ e.username|escapejs }}",{% endfor %}];
+
+        let _modalMode = 'project';
+        let _filteredList = [];
+        let _selected = null;
+
+        function openSearchModal(mode) {
+            _modalMode = mode;
+            _selected = null;
+            const input = document.getElementById('modalInput');
+            input.value = '';
+            document.getElementById('modalTitle').textContent = mode === 'project' ? 'Select Project for Report' : 'Select Employee';
+            input.placeholder = mode === 'project' ? 'Type project name…' : 'Type employee name…';
+            _filteredList = mode === 'project' ? projectNames : employeeNames;
+            renderDropdown(_filteredList);
+            const modal = document.getElementById('searchModal');
+            modal.style.display = 'flex';
+            input.focus();
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal').style.display = 'none';
+        }
+
+        function filterModalList(val) {
+            const src = _modalMode === 'project' ? projectNames : employeeNames;
+            _filteredList = val.trim() === '' ? src : src.filter(n => n.toLowerCase().includes(val.toLowerCase()));
+            _selected = _filteredList.length === 1 ? _filteredList[0] : null;
+            renderDropdown(_filteredList);
+        }
+
+        function renderDropdown(items) {
+            const dd = document.getElementById('modalDropdown');
+            if (!items.length) {
+                dd.innerHTML = '<div style="color:rgba(255,255,255,0.35);font-size:0.85rem;padding:10px;">No results found</div>';
+                return;
+            }
+            dd.innerHTML = items.map(name =>
+                `<div onclick="selectItem('${name.replace(/'/g,"&#39;")}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.85);font-size:0.9rem;transition:background 0.15s;"
+                    onmouseover="this.style.background='rgba(99,102,241,0.2)'" onmouseout="this.style.background=''">
+                    ${name}
+                </div>`
+            ).join('');
+        }
+
+        function selectItem(name) {
+            _selected = name;
+            document.getElementById('modalInput').value = name;
+            renderDropdown([name]);
+        }
+
+        function confirmModalSearch() {
+            const val = _selected || document.getElementById('modalInput').value.trim();
+            if (!val) return;
+            let query = '';
+            if (_modalMode === 'project') {
+                query = 'project report of ' + val;
+            } else {
+                query = 'summary of ' + val;
+            }
+            closeSearchModal();
+            document.getElementById('queryInput').value = query;
+            showLoading();
+            document.getElementById('searchForm').submit();
+        }
+
+        /* Close modal on backdrop click */
+        document.getElementById('searchModal').addEventListener('click', function(e) {
+            if (e.target === this) closeSearchModal();
+        });
+    </script>
+
+</body>
+
+</html>

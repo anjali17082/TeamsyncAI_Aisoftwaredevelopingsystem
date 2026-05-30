@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Team · Project Manager</title>
+
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Font (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* === SIDEBAR (dark professional, consistent with dashboard) === */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+        }
+
+        .sidebar .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 12px;
+            margin-bottom: 2.5rem;
+        }
+
+        .sidebar .logo-area i {
+            font-size: 1.8rem;
+            color: #3b82f6;
+        }
+
+        .sidebar .logo-area span {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar .nav-link {
+            color: #cbd5e1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            margin-bottom: 6px;
+        }
+
+        .sidebar .nav-link i {
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: #1e293b;
+            color: white;
+        }
+
+        .sidebar .nav-link.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 8px 14px -4px rgba(37,99,235,0.3);
+        }
+
+        .sidebar .logout-section {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .sidebar .logout-section .nav-link {
+            color: #f87171;
+        }
+        .sidebar .logout-section .nav-link:hover {
+            background: #2d1f1f;
+            color: #fecaca;
+        }
+
+        /* === MAIN CONTENT (shifted right) === */
+        .main-content {
+            margin-left: 260px;
+            padding: 2rem 2.2rem;
+            min-height: 100vh;
+        }
+
+        /* Page header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            font-weight: 600;
+            color: #0b1b33;
+            margin: 0;
+            font-size: 1.9rem;
+        }
+
+        /* Form card */
+        .form-card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: 0 18px 40px -12px rgba(0,0,0,0.12);
+            border: 1px solid #edf2f7;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e2b45;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-select, .form-control {
+            border-radius: 14px;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            background: #fafdff;
+            transition: 0.15s;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+            background: white;
+        }
+
+        /* Multi-select styling */
+        select[multiple] {
+            height: 260px;
+            background: #fafdff;
+        }
+        select[multiple] option {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        select[multiple] option:checked {
+            background: #2563eb linear-gradient(0deg, #2563eb 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .info-text {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+            background: #f1f5f9;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .btn-soft-primary {
+            background: #eef2ff;
+            color: #2563eb;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+        .btn-soft-primary:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-soft-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            transition: 0.15s;
+            text-decoration: none;
+        }
+        .btn-soft-secondary:hover {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        hr {
+            opacity: 0.3;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR (Team Assignment active) -->
+{% include 'pm/sidebar_nav.html' %}
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <div class="page-header">
+        <h2>Assign Team to Project</h2>
+        <span class="text-muted"><i class="bi bi-people-fill me-1"></i> Team assignment</span>
+    </div>
+
+    <div class="form-card">
+        <!-- STEP 1: Select Project (GET form) -->
+        <form method="get" class="mb-4">
+            <label for="projectSelect" class="form-label">
+                <i class="bi bi-folder me-1"></i>Select Project
+            </label>
+            <select name="project" id="projectSelect" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Choose Project --</option>
+                {% for p in projects %}
+                    <option value="{{ p.id }}"
+                        {% if selected_project_id == p.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ p.title }} (Start: {{ p.start_date }} | End: {{ p.end_date }})
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        {% if selected_project_id %}
+            <hr>
+            <!-- STEP 2: Assign Employees (POST form) -->
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="project" value="{{ selected_project_id }}">
+
+                <div class="mb-3">
+                    <label for="employeeSelect" class="form-label">
+                        <i class="bi bi-person-badge me-1"></i>Available Employees
+                    </label>
+                    <select name="employees" id="employeeSelect" class="form-select" multiple required>
+                        {% for e in employees %}
+                            <option value="{{ e.id }}" {% if e.id in project_team_ids %}selected{% endif %}>
+                                {{ e.username }} | Role: {{ e.employee_role }} | Status: {{ e.availability }}
+                            </option>
+                        {% empty %}
+                            <option disabled>No available employees for this project</option>
+                        {% endfor %}
+                    </select>
+                    <div class="info-text">
+                        <i class="bi bi-info-circle me-1"></i> Hold Ctrl (Windows) or Cmd (Mac) to select multiple employees.
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-soft-primary">
+                        <i class="bi bi-check-lg me-2"></i>Assign Team
+                    </button>
+                    <a href="{% url 'pm_dashboard' %}" class="btn btn-soft-secondary">
+                        <i class="bi bi-x-lg me-2"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+
+    <!-- subtle footer note -->
+    <div class="text-center text-muted mt-4 small">
+        <i class="bi bi-dot"></i> Project Manager · assign employees to projects
+    </div>
+</div>
+
+<!-- Bootstrap JS (optional) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Tasks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7fb;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .navbar {
+            background: #000 !important;
+            padding: 14px 0;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .btn-outline-light {
+            border-radius: 25px;
+            padding: 6px 18px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 18px;
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 30px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #222;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+        }
+
+        .card-text {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .badge {
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 12px;
+        }
+
+        .empty-text {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            font-size: 16px;
+        }
+
+        .status-form {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <span class="navbar-brand">My Assigned Tasks</span>
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-outline-light">
+                Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+
+            {% for task in tasks %}
+            <div class="col-md-6 mb-4">
+                <div class="card p-3">
+                    <div class="card-body">
+
+                        <h5 class="card-title">{{ task.title }}</h5>
+
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            Project: {{ task.project.title }}
+                        </h6>
+
+                        <p class="card-text">
+                            {{ task.description }}
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Deadline:</strong> {{ task.deadline }}
+                        </p>
+
+                        <!-- CURRENT STATUS -->
+                        <p>
+                            <strong>Status:</strong>
+                            <span class="badge bg-{% if task.status == 'completed' %}success{% elif task.status == 'in_progress' %}warning{% else %}secondary{% endif %}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </p>
+
+                        <!-- STATUS UPDATE FORM -->
+                        <form method="POST" action="{% url 'update_task_status' task.id %}" class="status-form">
+                            {% csrf_token %}
+                            <div class="row g-2">
+
+                                <div class="col-8">
+                                    <select name="status" class="form-select form-select-sm">
+                                        <option value="pending" {% if task.status == "pending" %}selected{% endif %}>
+                                            Pending
+                                        </option>
+                                        <option value="in_progress" {% if task.status == "in_progress" %}selected{% endif %}>
+                                            In Progress
+                                        </option>
+                                        <option value="completed" {% if task.status == "completed" %}selected{% endif %}>
+                                            Completed
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-4">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        Update
+                                    </button>
+                                </div>
+
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+            {% empty %}
+                <p class="empty-text">No tasks assigned to you.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</body>
+</html>
+

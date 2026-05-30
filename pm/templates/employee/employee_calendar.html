@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Leave Calendar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f5fa; min-height: 100vh; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px; height: 100vh; position: fixed;
+            background: linear-gradient(145deg, #0d0e0f 0%, #141416 100%);
+            padding: 30px 0; color: white;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+        .sidebar h4 {
+            text-align: center; margin-bottom: 30px; font-weight: 700;
+            font-size: 1.4rem; letter-spacing: -0.5px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 25px; color: white; text-decoration: none;
+            font-size: 0.97rem; font-weight: 500; transition: 0.3s;
+            border-left: 4px solid transparent; margin: 3px 0;
+        }
+        .sidebar a i { width: 22px; font-size: 1.1rem; text-align: center; }
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.15);
+            border-left: 4px solid #FFD700; padding-left: 30px;
+        }
+        .sidebar a.active { background: rgba(255,215,0,0.15); border-left: 4px solid #FFD700; }
+
+        /* ===== MAIN ===== */
+        .main-content { margin-left: 260px; padding: 30px 35px; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+        .top-bar h2 { font-weight: 700; color: #1e2a3a; font-size: 2rem; letter-spacing: -0.5px; }
+        .user-badge {
+            background: linear-gradient(145deg, #1754ed, #4404f2);
+            color: white; padding: 10px 22px; border-radius: 40px;
+            font-size: 0.95rem; font-weight: 600;
+            box-shadow: 0 8px 15px rgba(71,118,230,0.3);
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* ===== CALENDAR ===== */
+        .cal-nav {
+            display: flex; align-items: center; gap: 16px; margin-bottom: 1.5rem;
+        }
+        .cal-nav a {
+            background: white; border: 1px solid #e2e8f0; color: #4776e6;
+            padding: 8px 16px; border-radius: 10px; font-weight: 600;
+            text-decoration: none; transition: 0.15s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .cal-nav a:hover { background: #4776e6; color: white; border-color: #4776e6; }
+        .cal-nav h3 { margin: 0; font-size: 1.3rem; font-weight: 700; color: #1e2a3a; }
+
+        .cal-grid {
+            background: white; border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08); overflow: hidden;
+        }
+        .cal-header {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            background: linear-gradient(145deg, #0d0e0f, #141416);
+        }
+        .cal-header div {
+            text-align: center; padding: 14px 4px;
+            color: #94a3b8; font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+        .cal-body { display: grid; }
+        .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #f1f5f9; }
+
+        .cal-cell {
+            min-height: 110px; padding: 10px;
+            border-right: 1px solid #f1f5f9; position: relative;
+            transition: 0.15s;
+        }
+        .cal-cell:last-child { border-right: none; }
+        .cal-cell:hover { background: #fafbff; }
+        .cal-cell.empty { background: #f8fafc; }
+        .cal-cell.today { background: linear-gradient(135deg, #eff6ff, #e0f2fe); border: 2px solid #4776e6 !important; }
+        .cal-cell.past .day-num { color: #cbd5e1; }
+        .cal-cell.approved { background: linear-gradient(135deg, #f0fdf4, #dcfce7); }
+        .cal-cell.pending  { background: linear-gradient(135deg, #fffbeb, #fef9c3); }
+        .cal-cell.rejected { background: linear-gradient(135deg, #fff1f2, #fee2e2); }
+
+        .day-num {
+            font-weight: 700; font-size: 0.9rem; color: #334155;
+            margin-bottom: 6px; display: flex; align-items: center; gap: 5px;
+        }
+        .today-tag {
+            background: #4776e6; color: white; font-size: 0.6rem;
+            font-weight: 700; padding: 2px 7px; border-radius: 20px;
+        }
+
+        /* Status badges */
+        .status-badge {
+            font-size: 0.7rem; font-weight: 700; padding: 3px 8px;
+            border-radius: 8px; display: inline-block; margin-bottom: 5px;
+        }
+        .status-badge.approved { background: #dcfce7; color: #14532d; }
+        .status-badge.pending  { background: #fef9c3; color: #854d0e; }
+        .status-badge.rejected { background: #fee2e2; color: #7f1d1d; }
+
+        /* Action buttons */
+        .btn-apply {
+            display: block; width: 100%; margin-top: 4px;
+            background: linear-gradient(135deg, #4776e6, #8e54e9);
+            color: white; border: none; border-radius: 8px;
+            padding: 5px 8px; font-size: 0.72rem; font-weight: 600;
+            cursor: pointer; transition: 0.2s; text-align: center;
+        }
+        .btn-apply:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .btn-cancel {
+            display: block; width: 100%; margin-top: 4px;
+            background: #fee2e2; color: #b91c1c;
+            border: 1px solid #fecaca; border-radius: 8px;
+            padding: 5px 8px; font-size: 0.72rem; font-weight: 600;
+            cursor: pointer; transition: 0.2s; text-align: center;
+        }
+        .btn-cancel:hover { background: #ef4444; color: white; }
+
+        /* Leave reason modal */
+        .modal-content { border-radius: 20px; overflow: hidden; }
+        .modal-header { background: linear-gradient(145deg, #0d0e0f, #141416); color: white; border: none; }
+        .modal-header .btn-close { filter: invert(1); }
+        .modal-footer { border: none; }
+        .form-control { border-radius: 10px; }
+        .btn-submit-leave { background: linear-gradient(135deg, #4776e6, #8e54e9); color: white; border: none; border-radius: 10px; padding: 10px 24px; font-weight: 600; }
+
+        /* Legend */
+        .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #475569; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+        .alert { border-radius: 12px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h4><i class="fas fa-briefcase"></i> Employee Portal</h4>
+    <a href="{% url 'employee_dashboard' %}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+    <a href="{% url 'employee_profile' %}"><i class="fas fa-id-card"></i> My Profile / Biodata</a>
+    <a href="{% url 'employee_tasks' %}"><i class="fas fa-tasks"></i> My Tasks</a>
+    <a href="{% url 'employee_calendar' %}" class="active"><i class="fas fa-calendar-alt"></i> My Calendar</a>
+    <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <div class="top-bar">
+        <h2><i class="fas fa-calendar-alt me-2" style="color:#4776e6;"></i>My Leave Calendar</h2>
+        <div class="user-badge">
+            <i class="fas fa-user-circle"></i> {{ request.user.username }}
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show">
+        {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Approved</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#eab308;"></div> Pending</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div> Rejected</div>
+    </div>
+
+    <!-- Calendar Navigation -->
+    <div class="cal-nav">
+        <a href="{% url 'employee_calendar' %}?year={{ prev_year }}&month={{ prev_month }}">
+            <i class="fas fa-chevron-left"></i> Prev
+        </a>
+        <h3>{{ month_name }} {{ year }}</h3>
+        <a href="{% url 'employee_calendar' %}?year={{ next_year }}&month={{ next_month }}">
+            Next <i class="fas fa-chevron-right"></i>
+        </a>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="cal-grid">
+        <div class="cal-header">
+            <div>Sun</div><div>Mon</div><div>Tue</div>
+            <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div class="cal-body">
+            {% for week in calendar_weeks %}
+            <div class="cal-week">
+                {% for cell in week %}
+                    {% if cell.date == None %}
+                        <div class="cal-cell empty"></div>
+                    {% else %}
+                        <div class="cal-cell
+                            {% if cell.is_today %}today{% elif cell.is_past %}past{% endif %}
+                            {% if cell.status %}{{ cell.status }}{% endif %}">
+
+                            <div class="day-num">
+                                {{ cell.date.day }}
+                                {% if cell.is_today %}<span class="today-tag">TODAY</span>{% endif %}
+                            </div>
+
+                            {% if cell.status %}
+                                <div class="status-badge {{ cell.status }}">
+                                    {% if cell.status == 'approved' %}✔ Approved
+                                    {% elif cell.status == 'pending' %}⏳ Pending
+                                    {% else %}✘ Rejected{% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if cell.status == 'pending' %}
+                                <!-- Cancel button for pending -->
+                                <form method="POST" action="{% url 'cancel_leave' cell.leave_id %}">
+                                    {% csrf_token %}
+                                    <button class="btn-cancel" type="submit">✕ Cancel</button>
+                                </form>
+                            {% elif not cell.status and not cell.is_past %}
+                                <!-- Apply button for future / today with no leave -->
+                                <button class="btn-apply"
+                                    onclick="openApplyModal('{{ cell.date|date:"Y-m-d" }}', '{{ year }}', '{{ month }}')">
+                                    + Apply Leave
+                                </button>
+                            {% endif %}
+
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="text-align:center;color:#94a3b8;font-size:0.83rem;margin-top:1.5rem;">
+        Click a future day to apply for leave. Pending leaves can be cancelled before approval.
+    </div>
+</div>
+
+<!-- Apply Leave Modal -->
+<div class="modal fade" id="applyLeaveModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-calendar-plus me-2"></i>Apply for Leave</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'apply_leave' %}">
+                {% csrf_token %}
+                <input type="hidden" name="date" id="applyDate">
+                <input type="hidden" name="year"  id="applyYear">
+                <input type="hidden" name="month" id="applyMonth">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Date</label>
+                        <input type="text" class="form-control" id="applyDateDisplay" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Reason <span style="color:#94a3b8;font-weight:400;">(optional)</span></label>
+                        <textarea class="form-control" name="reason" rows="3"
+                            placeholder="e.g. Medical appointment, personal work..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer px-4 pb-4">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-submit-leave btn">
+                        <i class="fas fa-paper-plane me-1"></i> Submit Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function openApplyModal(dateStr, year, month) {
+        document.getElementById('applyDate').value       = dateStr;
+        document.getElementById('applyDateDisplay').value = dateStr;
+        document.getElementById('applyYear').value       = year;
+        document.getElementById('applyMonth').value      = month;
+        new bootstrap.Modal(document.getElementById('applyLeaveModal')).show();
+    }
+</script>
+</body>
+</html>

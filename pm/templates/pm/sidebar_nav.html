@@ -1,0 +1,92 @@
+<div class="sidebar">
+    <div class="logo-area">
+        <i class="bi bi-folder2-open"></i>
+        <span>Project Manager</span>
+    </div>
+    <div class="nav flex-column">
+        <a href="{% url 'pm_dashboard' %}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        
+        {% if current_methodology %}
+            {% if current_methodology == 'scrum' %}
+                <a href="{% url 'scrum_dashboard' %}" class="nav-link"><i class="bi bi-kanban"></i> Scrum Board</a>
+            {% elif current_methodology == 'kanban' %}
+                <a href="{% url 'kanban_dashboard' %}" class="nav-link"><i class="bi bi-layout-three-columns"></i> Kanban Board</a>
+            {% elif current_methodology == 'scrumban' %}
+                <a href="{% url 'scrumban_dashboard' %}" class="nav-link"><i class="bi bi-bezier2"></i> Scrumban Board</a>
+            {% endif %}
+            
+            <a href="/{{ current_methodology }}-dashboard/create-project/" class="nav-link"><i class="bi bi-plus-circle"></i> New {{ current_methodology|title }} Project</a>
+            <a href="/{{ current_methodology }}-dashboard/view-projects/" class="nav-link"><i class="bi bi-collection"></i> {{ current_methodology|title }} Projects</a>
+            <a href="/{{ current_methodology }}-dashboard/team-list/" class="nav-link"><i class="bi bi-people"></i> Team</a>
+            <a href="/{{ current_methodology }}-dashboard/assign-team-to-project/" class="nav-link"><i class="bi bi-person-plus"></i> Team Assignment</a>
+            {% if current_methodology == 'scrum' %}
+            <a href="/{{ current_methodology }}-dashboard/create-task/" class="nav-link"><i class="bi bi-check2-square"></i> Add Task</a>
+            {% else %}
+            <a href="/{{ current_methodology }}-dashboard/create-task/" class="nav-link"><i class="bi bi-check2-square"></i> Add Card</a>
+            {% endif %}
+            <a href="/{{ current_methodology }}-dashboard/task-list/" class="nav-link"><i class="bi bi-list-task"></i> Task List</a>
+            <a href="/{{ current_methodology }}-dashboard/search-bot/" class="nav-link"><i class="bi bi-robot"></i> AI Search Bot</a>
+            <a href="/{{ current_methodology }}-dashboard/pm-calendar/" class="nav-link"><i class="bi bi-calendar3"></i> Calendar</a>
+            <a href="{% url 'pm_meetings' %}" class="nav-link"><i class="bi bi-camera-video"></i> Meetings</a>
+        
+        {% else %}
+            <!-- Global Navigation -->
+            <a href="/view-projects/" onclick="if(typeof showMethodModal==='function'){event.preventDefault();showMethodModal();}" class="nav-link"><i class="bi bi-plus-circle"></i> Create Project</a>
+            <a href="{% url 'view_projects' %}" class="nav-link"><i class="bi bi-collection"></i> All Projects</a>
+            <a href="{% url 'team_list' %}" class="nav-link"><i class="bi bi-people"></i> Team</a>
+            <a href="{% url 'assign_team_to_project' %}" class="nav-link"><i class="bi bi-person-plus"></i> Team Assignment</a>
+            <a href="{% url 'create_task' %}" class="nav-link"><i class="bi bi-check2-square"></i> Add Task</a>
+            <a href="{% url 'task_list' %}" class="nav-link"><i class="bi bi-list-task"></i> Task List</a>
+            <a href="{% url 'search_bot' %}" class="nav-link"><i class="bi bi-robot"></i> AI Search Bot</a>
+            <a href="{% url 'pm_calendar' %}" class="nav-link"><i class="bi bi-calendar3"></i> Calendar</a>
+            <a href="{% url 'pm_meetings' %}" class="nav-link"><i class="bi bi-camera-video"></i> Meetings</a>
+        {% endif %}
+    </div>
+    <div class="logout-section">
+        <a href="{% url 'logout' %}" class="nav-link"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const currentPath = window.location.pathname;
+    const links = document.querySelectorAll('.sidebar .nav-link');
+    
+    // Default matching
+    let bestMatch = null;
+    let longestLength = 0;
+
+    links.forEach(link => {
+        link.classList.remove('active'); // reset all
+        const href = link.getAttribute('href');
+        if (href && currentPath.includes(href)) {
+            if (href.length > longestLength) {
+                longestLength = href.length;
+                bestMatch = link;
+            }
+        }
+    });
+
+    if (bestMatch && currentPath !== '/' && currentPath !== '/pm-dashboard/') {
+        bestMatch.classList.add('active');
+    }
+    
+    // Explicit handlers for exact roots
+    if (currentPath === '/pm-dashboard/') {
+        const dbLink = document.querySelector('.sidebar .nav-link[href="/pm-dashboard/"]');
+        if(dbLink) dbLink.classList.add('active');
+    }
+    if (document.querySelector('.sidebar .nav-link[href="/scrum-dashboard/"]') && (currentPath === '/scrum-dashboard/' || currentPath.match(/^\/scrum-dashboard\/\d+\/$/))) {
+        document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector('.sidebar .nav-link[href="/scrum-dashboard/"]').classList.add('active');
+    }
+    if (document.querySelector('.sidebar .nav-link[href="/kanban-dashboard/"]') && (currentPath === '/kanban-dashboard/' || currentPath.match(/^\/kanban-dashboard\/\d+\/$/))) {
+        document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector('.sidebar .nav-link[href="/kanban-dashboard/"]').classList.add('active');
+    }
+    if (document.querySelector('.sidebar .nav-link[href="/scrumban-dashboard/"]') && (currentPath === '/scrumban-dashboard/' || currentPath.match(/^\/scrumban-dashboard\/\d+\/$/))) {
+        document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector('.sidebar .nav-link[href="/scrumban-dashboard/"]').classList.add('active');
+    }
+});
+</script>

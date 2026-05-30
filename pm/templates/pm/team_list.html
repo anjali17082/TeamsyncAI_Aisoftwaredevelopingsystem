@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Team Members</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<style>
+
+body{
+background:#eef2f7;
+font-family:'Poppins',sans-serif;
+}
+
+.navbar{
+box-shadow:0 6px 15px rgba(0,0,0,0.15);
+padding:12px 0;
+}
+
+.table-card{
+background:white;
+padding:28px;
+border-radius:16px;
+box-shadow:0 20px 40px rgba(0,0,0,0.08);
+}
+
+.role-badge{
+background:#0d6efd;
+color:white;
+padding:5px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:500;
+letter-spacing:0.4px;
+}
+
+.free{
+color:#16a34a;
+font-weight:600;
+background:#d1fae5;
+padding:4px 10px;
+border-radius:15px;
+font-size:13px;
+}
+
+.occupied{
+color:#dc3545;
+font-weight:600;
+background:#fee2e2;
+padding:4px 10px;
+border-radius:15px;
+font-size:13px;
+}
+
+.skill-chip{
+background:#e9ecef;
+padding:4px 10px;
+border-radius:15px;
+font-size:12px;
+font-weight:500;
+color:#2c3e50;
+}
+
+.table thead th{
+font-size:13px;
+text-transform:uppercase;
+letter-spacing:0.5px;
+}
+
+.table tbody tr{
+transition:0.2s;
+}
+
+.table tbody tr:hover{
+background:#f8fafc;
+}
+
+.action-btn{
+border-radius:8px;
+padding:4px 10px;
+}
+
+.header-section{
+margin-bottom:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.count-badge{
+background:#f1f5f9;
+color:#1f2937;
+padding:6px 12px;
+border-radius:12px;
+font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark bg-dark">
+
+<div class="container">
+
+<span class="navbar-brand">
+<i class="bi bi-people-fill me-2"></i>
+All Employees
+</span>
+
+<div>
+
+<a href="{% url 'add_team_member' %}" class="btn btn-success me-2">
+<i class="bi bi-person-plus-fill"></i> Add Member
+</a>
+
+<a href="{% url 'pm_dashboard' %}" class="btn btn-outline-light">
+<i class="bi bi-speedometer2"></i> Dashboard
+</a>
+
+</div>
+
+</div>
+
+</nav>
+
+
+<div class="container mt-4">
+
+<div class="table-card">
+
+<div class="header-section">
+
+<h5 class="m-0 text-secondary">
+<i class="bi bi-grid-3x3-gap-fill me-2"></i>
+Team Overview
+</h5>
+
+<span class="count-badge">
+<i class="bi bi-person-badge me-1"></i>
+Total Members: {{ employees|length }}
+</span>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table table-hover align-middle table-striped">
+
+<thead class="table-light">
+
+<tr>
+
+<th><i class="bi bi-person-circle me-1"></i> Username</th>
+<th><i class="bi bi-envelope me-1"></i> Email</th>
+<th><i class="bi bi-briefcase me-1"></i> Role</th>
+<th><i class="bi bi-clock-history me-1"></i> Availability</th>
+<th><i class="bi bi-code-square me-1"></i> Skills</th>
+<th><i class="bi bi-star me-1"></i> Area of Interest</th>
+<th><i class="bi bi-sliders me-1"></i> Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for emp in employees %}
+
+<tr>
+
+<td class="fw-semibold">{{ emp.username }}</td>
+
+<td>{{ emp.email }}</td>
+
+<td>
+<span class="role-badge">
+{{ emp.employee_role }}
+</span>
+</td>
+
+<td>
+
+{% if emp.availability == "free" %}
+<span class="free">
+<i class="bi bi-check-circle-fill me-1"></i> Free
+</span>
+{% else %}
+<span class="occupied">
+<i class="bi bi-exclamation-triangle-fill me-1"></i> Occupied
+</span>
+{% endif %}
+
+</td>
+
+<td>
+
+{% if emp.skills %}
+<span class="skill-chip">{{ emp.skills }}</span>
+{% else %}
+<span class="text-muted">—</span>
+{% endif %}
+
+</td>
+
+<td>
+
+{% if emp.area_of_interest %}
+<span class="skill-chip">
+{{ emp.area_of_interest }}
+</span>
+{% else %}
+<span class="text-muted">—</span>
+{% endif %}
+
+</td>
+
+<td>
+
+<a href="{% url 'remove_member' emp.id %}" class="btn btn-sm btn-outline-danger action-btn">
+<i class="bi bi-trash3"></i> Remove
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="7" class="text-center py-4">
+<i class="bi bi-emoji-frown fs-3 text-muted"></i>
+<p class="mt-2 text-muted">No employees found.</p>
+</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>

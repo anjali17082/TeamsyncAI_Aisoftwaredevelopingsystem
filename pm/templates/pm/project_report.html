@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Report – {{ project.title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f0f4ff; min-height: 100vh; }
+
+        .sidebar {
+            width: 250px; background: #0f172a; position: fixed;
+            top: 0; left: 0; height: 100vh; padding: 2rem 1rem;
+            display: flex; flex-direction: column;
+        }
+        .sidebar .logo-area { display: flex; align-items: center; gap: 10px; padding-left: 10px; margin-bottom: 2rem; }
+        .sidebar .logo-area i { font-size: 1.8rem; color: #3b82f6; }
+        .sidebar .logo-area span { font-size: 1.2rem; font-weight: 600; color: white; }
+        .sidebar .nav-link { color: #cbd5e1; padding: 10px 14px; border-radius: 10px; font-weight: 500; display: flex; align-items: center; gap: 10px; transition: 0.2s; margin-bottom: 4px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: #2563eb; color: white; }
+        .sidebar .logout-section { margin-top: auto; border-top: 1px solid #334155; padding-top: 16px; }
+        .sidebar .logout-section .nav-link { color: #f87171; }
+
+        .main-content { margin-left: 250px; padding: 2rem 2.4rem; }
+
+        /* Header */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .page-header h2 { font-weight: 700; color: #1e2a3a; font-size: 1.8rem; }
+
+        /* Stat Cards */
+        .stat-card {
+            border-radius: 20px; padding: 1.4rem 1.6rem; color: white; cursor: pointer;
+            transition: transform 0.25s, box-shadow 0.25s; position: relative; overflow: hidden;
+            text-decoration: none; display: flex; flex-direction: column; justify-content: center; height: 100%;
+        }
+        .stat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.25); color: white; }
+        .stat-card .card-icon { font-size: 2.5rem; opacity: 0.25; position: absolute; right: 16px; bottom: 10px; }
+        .stat-card h6 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; margin-bottom: 8px; }
+        .stat-card h2 { font-size: 3rem; font-weight: 700; margin: 0; }
+        .stat-card p { font-size: 0.85rem; margin: 0; opacity: 0.75; }
+
+        .card-best { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .card-completed { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .card-inprogress { background: linear-gradient(135deg, #f7971e, #ffd200); }
+        .card-notatt { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        /* Content card */
+        .content-card { background: white; border-radius: 20px; padding: 1.8rem; box-shadow: 0 8px 24px rgba(0,0,0,0.06); margin-bottom: 1.8rem; }
+        .content-card h5 { font-weight: 700; color: #1e2a3a; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #f0f2f6; padding-bottom: 12px; }
+
+        /* Table */
+        .table thead th { background: #f8fafc; color: #374151; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; border: none; }
+        .table tbody tr:hover { background: #f0f4ff; }
+        .table td { vertical-align: middle; border-color: #f0f2f6; }
+
+        /* Status badges */
+        .badge-completed { background: #d1fae5; color: #065f46; }
+        .badge-inprogress { background: #fef3c7; color: #92400e; }
+        .badge-notatt { background: #fee2e2; color: #991b1b; }
+        .badge-pending { background: #ede9fe; color: #5b21b6; }
+        .badge-onleave { background: #e0f2fe; color: #075985; }
+
+        /* Filter indicator */
+        .filter-active { background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; color: #1d4ed8; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+
+        /* Completion modal */
+        .undo-bar { height: 6px; background: #3b82f6; border-radius: 3px; transition: width linear; }
+        .action-btn { border-radius: 30px; padding: 8px 20px; font-weight: 600; }
+
+        /* Status chip on cards */
+        .proj-status-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .proj-active { background: #d1fae5; color: #065f46; }
+        .proj-completed { background: #e5e7eb; color: #374151; }
+    </style>
+</head>
+<body>
+<!-- SIDEBAR -->
+{% include 'pm/sidebar_nav.html' %}
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-bar-chart-line me-2 text-primary"></i>{{ project.title }}</h2>
+            <div>
+                <span class="proj-status-badge {% if project.status == 'active' %}proj-active{% else %}proj-completed{% endif %}">
+                    {{ project.get_status_display }}
+                </span>
+                <small class="text-muted ms-2">{{ project.technology }} · {{ project.start_date }} – {{ project.end_date }}</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            {% if project.status == 'active' %}
+                <button class="btn btn-danger action-btn" data-bs-toggle="modal" data-bs-target="#completeModal">
+                    <i class="bi bi-check-circle me-1"></i> Mark Completed
+                </button>
+            {% else %}
+                <form method="POST" action="{% url 'reopen_project' project.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success action-btn">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reopen Project
+                    </button>
+                </form>
+            {% endif %}
+            <a href="{% url 'view_projects' %}" class="btn btn-outline-secondary action-btn">
+                <i class="bi bi-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3" role="alert">
+            {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- STAT TILES -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <a href="?filter=best" class="stat-card card-best">
+                <h6><i class="bi bi-trophy me-1"></i> Best Performer (Week)</h6>
+                <h2 style="font-size:1.4rem; margin-top:8px;">
+                    {% if best_performer %}{{ best_performer.username }}{% else %}—{% endif %}
+                </h2>
+                <p>Top contributor this week</p>
+                <i class="bi bi-star card-icon"></i>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="?filter=completed" class="stat-card card-completed">
+                <h6><i class="bi bi-check-circle me-1"></i> Completed Today</h6>
+                <h2>{{ completed_count }}</h2>
+                <p>Tasks marked completed</p>
+                <i class="bi bi-check2-all card-icon"></i>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="?filter=in_progress" class="stat-card card-inprogress">
+                <h6><i class="bi bi-arrow-repeat me-1"></i> In Progress Today</h6>
+                <h2>{{ in_progress_count }}</h2>
+                <p>Tasks being worked on</p>
+                <i class="bi bi-hourglass-split card-icon"></i>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="?filter=not_attempted" class="stat-card card-notatt">
+                <h6><i class="bi bi-x-circle me-1"></i> Not Attempted Today</h6>
+                <h2>{{ not_attempted_count }}</h2>
+                <p>Tasks not started</p>
+                <i class="bi bi-ban card-icon"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="content-card">
+        <h5><i class="bi bi-graph-up-arrow text-primary"></i> Task Progress by Member</h5>
+        <canvas id="progressChart" height="80"></canvas>
+    </div>
+
+    <!-- FILTER ACTIVE -->
+    {% if status_filter %}
+    <div class="filter-active">
+        <span>
+            <i class="bi bi-funnel me-2"></i>
+            Filtering:
+            {% if status_filter == 'completed' %}Employees with completed tasks
+            {% elif status_filter == 'in_progress' %}Employees with in-progress tasks
+            {% elif status_filter == 'not_attempted' %}Employees with not attempted tasks
+            {% elif status_filter == 'best' %}Best performer this week
+            {% endif %}
+        </span>
+        <a href="{% url 'project_report' project.pk %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-x"></i> Clear Filter
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- MEMBER TABLE -->
+    <div class="content-card">
+        <h5><i class="bi bi-people text-primary"></i> Team Activity</h5>
+        {% if member_data %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Tasks (Total/Done)</th>
+                        <th>Today's Report</th>
+                        <th>Done Today</th>
+                        <th>Pending</th>
+                        <th>Daily Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for md in member_data %}
+                    {% if status_filter == 'completed' and not md.today_reports %}
+                    {% else %}
+                    <tr {% if md.member == best_performer %}style="background:#fffbeb"{% endif %}>
+                        <td>
+                            <strong>{{ md.member.username }}</strong>
+                            {% if md.member == best_performer %}
+                            <i class="bi bi-trophy-fill text-warning ms-1" title="Best Performer"></i>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ md.member.get_employee_role_display }}</small></td>
+                        <td>
+                            {% if md.on_leave_today %}
+                            <span class="badge badge-onleave rounded-pill">On Leave</span>
+                            {% elif md.member.availability == 'working' %}
+                            <span class="badge bg-info text-dark rounded-pill">Working</span>
+                            {% elif md.member.availability == 'occupied' %}
+                            <span class="badge bg-warning text-dark rounded-pill">Occupied</span>
+                            {% else %}
+                            <span class="badge bg-secondary rounded-pill">Free</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="fw-bold">{{ md.done }}</span>
+                            <span class="text-muted">/{{ md.total }}</span>
+                        </td>
+                        <td>
+                            {% if md.today_reports %}
+                                {% for tr in md.today_reports %}
+                                <div class="mb-1"><small class="text-muted">{{ tr.task.title }}</small></div>
+                                {% endfor %}
+                            {% elif md.on_leave_today %}
+                            <span class="text-info fst-italic">On approved leave</span>
+                            {% else %}
+                            <span class="text-muted fst-italic">No report today</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% for tr in md.today_reports %}
+                            <small>{{ tr.done_today|truncatechars:50 }}</small>
+                            {% empty %}<span class="text-muted">—</span>{% endfor %}
+                        </td>
+                        <td>
+                            {% for tr in md.today_reports %}
+                            <small>{{ tr.pending|truncatechars:50 }}</small>
+                            {% empty %}<span class="text-muted">—</span>{% endfor %}
+                        </td>
+                        <td>
+                            {% if md.on_leave_today %}
+                            <span class="badge badge-onleave">On Leave</span>
+                            {% else %}
+                                {% for tr in md.today_reports %}
+                                <span class="badge {% if tr.status == 'completed' %}badge-completed{% elif tr.status == 'in_progress' %}badge-inprogress{% else %}badge-notatt{% endif %} rounded-pill">
+                                    {{ tr.get_status_display }}
+                                </span>
+                                {% empty %}
+                                <span class="badge badge-pending rounded-pill">Not Reported</span>
+                                {% endfor %}
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- All-time daily reports accordion -->
+                    {% if md.all_reports %}
+                    <tr class="table-light">
+                        <td colspan="8">
+                            <details>
+                                <summary class="text-muted" style="cursor:pointer; font-size:0.88rem;">
+                                    <i class="bi bi-clock-history me-1"></i> View all daily reports ({{ md.all_reports|length }})
+                                </summary>
+                                <div class="mt-2 ps-3">
+                                    <table class="table table-sm mb-0">
+                                        <thead><tr><th>Date</th><th>Task</th><th>Done</th><th>Pending</th><th>Status</th></tr></thead>
+                                        <tbody>
+                                        {% for r in md.all_reports %}
+                                        <tr>
+                                            <td>{{ r.date }}</td>
+                                            <td>{{ r.task.title }}</td>
+                                            <td>{{ r.done_today|default:"—" }}</td>
+                                            <td>{{ r.pending|default:"—" }}</td>
+                                            <td>
+                                                <span class="badge {% if r.status == 'completed' %}badge-completed{% elif r.status == 'in_progress' %}badge-inprogress{% else %}badge-notatt{% endif %} rounded-pill">
+                                                    {{ r.get_status_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endif %}
+                {% endfor %}
+
+
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-people" style="font-size:2.5rem;"></i>
+                <p class="mt-2">No team members assigned to this project.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- COMPLETE PROJECT MODAL -->
+<div class="modal fade" id="completeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4" id="completeModalContent">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title"><i class="bi bi-check-circle-fill text-success me-2"></i> Mark Project as Completed</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to mark <strong>{{ project.title }}</strong> as <strong>Completed</strong>?</p>
+                <p class="text-muted small">All team members will be released (set to <em>Free</em>). You have <strong>10 seconds</strong> to undo this action.</p>
+                <div class="mt-3">
+                    <!-- Undo progress bar -->
+                    <div class="bg-light rounded" style="height:6px;">
+                        <div id="undoBar" class="undo-bar" style="width:100%;"></div>
+                    </div>
+                    <small class="text-muted" id="undoCountdown">You have 10s to undo</small>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-danger action-btn" id="undoBtn">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Undo
+                </button>
+                <form method="POST" action="{% url 'complete_project' project.pk %}" id="completeForm">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success action-btn" id="confirmBtn" disabled>
+                        <i class="bi bi-check me-1"></i> Confirmed – Completing…
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// --- Chart.js Progress Chart ---
+const chart = new Chart(document.getElementById('progressChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [
+            {
+                label: 'Completed',
+                data: {{ chart_completed|safe }},
+                backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                borderRadius: 8,
+            },
+            {
+                label: 'In Progress',
+                data: {{ chart_inprogress|safe }},
+                backgroundColor: 'rgba(251, 191, 36, 0.8)',
+                borderRadius: 8,
+            },
+            {
+                label: 'Pending',
+                data: {{ chart_pending|safe }},
+                backgroundColor: 'rgba(139, 92, 246, 0.6)',
+                borderRadius: 8,
+            },
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f0f2f6' } }
+        }
+    }
+});
+
+// --- Undo Timer ---
+let undoTimer = null;
+let secondsLeft = 10;
+const completeModal = document.getElementById('completeModal');
+
+completeModal.addEventListener('show.bs.modal', function () {
+    secondsLeft = 10;
+    document.getElementById('confirmBtn').disabled = true;
+    document.getElementById('undoBar').style.width = '100%';
+    document.getElementById('undoBar').style.transition = 'none';
+    document.getElementById('undoCountdown').textContent = `You have ${secondsLeft}s to undo`;
+
+    setTimeout(() => {
+        document.getElementById('undoBar').style.transition = 'width 10s linear';
+        document.getElementById('undoBar').style.width = '0%';
+    }, 100);
+
+    undoTimer = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+            clearInterval(undoTimer);
+            document.getElementById('confirmBtn').disabled = false;
+            document.getElementById('undoCountdown').textContent = 'Time up! Click Confirm to proceed.';
+            document.getElementById('completeForm').submit();
+        } else {
+            document.getElementById('undoCountdown').textContent = `You have ${secondsLeft}s to undo`;
+        }
+    }, 1000);
+});
+
+document.getElementById('undoBtn').addEventListener('click', function () {
+    clearInterval(undoTimer);
+    const modal = bootstrap.Modal.getInstance(completeModal);
+    if (modal) modal.hide();
+    document.getElementById('undoBar').style.transition = 'none';
+    document.getElementById('undoBar').style.width = '100%';
+});
+
+completeModal.addEventListener('hide.bs.modal', function () {
+    clearInterval(undoTimer);
+});
+</script>
+</body>
+</html>

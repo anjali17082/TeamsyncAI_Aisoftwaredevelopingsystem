@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Kanban Board</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { font-family:'Inter', sans-serif; box-sizing:border-box; }
+        body { background:#f0fdf4; min-height:100vh; overflow-x:hidden; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width:260px; background:#022c22; position:fixed;
+            top:0; left:0; height:100vh; padding:2rem 1rem;
+            display:flex; flex-direction:column; z-index:100;
+        }
+        .sidebar .logo-area { display:flex; align-items:center; gap:10px; padding-left:12px; margin-bottom:2.5rem; }
+        .sidebar .logo-area i { font-size:1.8rem; color:#10b981; }
+        .sidebar .logo-area span { font-size:1.2rem; font-weight:700; color:white; }
+        .sidebar .nav-link { color:#bbf7d0; padding:11px 16px; border-radius:12px; font-weight:500; display:flex; align-items:center; gap:12px; transition:0.2s; margin-bottom:4px; text-decoration:none; }
+        .sidebar .nav-link i { font-size:1.15rem; width:22px; text-align:center; }
+        .sidebar .nav-link:hover { background:#14532d; color:white; }
+        .sidebar .nav-link.active { background:linear-gradient(135deg,#10b981,#059669); color:white; box-shadow:0 8px 16px rgba(16,185,129,0.3); }
+
+        .main-content { margin-left:260px; padding:2rem 2.4rem; min-height:100vh; }
+        .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; }
+        .page-header h2 { font-weight:800; color:#14532d; font-size:1.9rem; margin:0; }
+
+        /* ── KANBAN BOARD ── */
+        .kanban-board { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; margin-bottom:2rem; }
+        .kanban-col { background:white; border-radius:20px; padding:1.2rem; box-shadow:0 4px 20px rgba(0,0,0,0.04); min-height:360px; }
+        .kanban-col-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.8rem; }
+        .kanban-col-title { font-weight:700; font-size:0.85rem; letter-spacing:0.5px; text-transform:uppercase; }
+        .wip-badge { font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:20px; }
+        .wip-ok { background:#dcfce7; color:#166534; }
+        .wip-warn { background:#fef3c7; color:#92400e; }
+        .wip-over { background:#fee2e2; color:#991b1b; }
+
+        .col-backlog { border-top:3px solid #94a3b8; }
+        .col-backlog .kanban-col-title { color:#475569; }
+        .col-inprog { border-top:3px solid #f59e0b; }
+        .col-inprog .kanban-col-title { color:#b45309; }
+        .col-review { border-top:3px solid #6366f1; }
+        .col-review .kanban-col-title { color:#4338ca; }
+        .col-done { border-top:3px solid #22c55e; }
+        .col-done .kanban-col-title { color:#15803d; }
+
+        .wip-limit-bar { display:flex; align-items:center; gap:6px; margin-bottom:12px; font-size:0.72rem; color:#64748b; }
+        .wip-limit-bar .wip-track { flex:1; height:5px; background:#f1f5f9; border-radius:3px; overflow:hidden; }
+        .wip-limit-bar .wip-fill { height:100%; border-radius:3px; }
+
+        .task-card { background:#f8fafc; border-radius:12px; padding:0.9rem 1rem; margin-bottom:0.75rem; border:1px solid #e2e8f0; transition:0.15s; cursor:pointer; }
+        .task-card:hover { transform:translateX(3px); box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+        .task-card .task-title { font-weight:600; font-size:0.85rem; color:#1e293b; margin-bottom:6px; }
+        .task-card .task-meta { font-size:0.72rem; color:#94a3b8; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+        .empty-col { color:#94a3b8; font-size:0.82rem; text-align:center; padding:2rem 0; }
+        
+        .alert-error { background:#fee2e2; color:#991b1b; padding:10px 15px; border-radius:8px; border-left:4px solid #ef4444; margin-bottom:20px; display:none; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-area">
+        <i class="bi bi-columns-gap"></i>
+        <span>Workspace</span>
+    </div>
+    <div class="nav flex-column">
+        <a href="{% url 'employee_dashboard' %}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{% url 'employee_kanban' %}" class="nav-link active"><i class="bi bi-layout-three-columns"></i> My Kanban</a>
+        <a href="{% url 'daily_report' %}" class="nav-link"><i class="bi bi-file-text"></i> Daily Report</a>
+        <a href="{% url 'employee_profile' %}" class="nav-link"><i class="bi bi-person"></i> Profile</a>
+    </div>
+</div>
+
+<div class="main-content">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    <div id="js-error-alert" class="alert-error"></div>
+
+    <div class="page-header">
+        <div>
+            <h2><i class="bi bi-kanban me-2 text-success"></i>Employee Kanban</h2>
+            <div class="subtitle text-success fw-bold mt-1">Select Project Board</div>
+        </div>
+        <div>
+            <form method="get" class="d-flex gap-2">
+                <select name="project" class="form-select border-success" onchange="this.form.submit()">
+                    <option value="" disabled {% if not selected_project %}selected{% endif %}>Select Project...</option>
+                    {% for p in projects %}
+                        <option value="{{ p.id }}" {% if selected_project.id == p.id %}selected{% endif %}>{{ p.title }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_project %}
+    <div class="kanban-board">
+        <!-- To Do -->
+        <div class="kanban-col col-backlog sortable-col" data-status="todo">
+            <div class="kanban-col-header">
+                <span class="kanban-col-title">📥 To Do</span>
+                <span class="wip-badge wip-ok">{{ todo_tasks|length }}</span>
+            </div>
+            <div class="wip-limit-bar">
+                <span>WIP Limit: None</span>
+                <div class="wip-track"><div class="wip-fill" style="width:40%;background:#94a3b8;"></div></div>
+            </div>
+            {% for task in todo_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta mb-2">
+                    <i class="bi bi-calendar"></i> {{ task.deadline }}
+                    <i class="bi bi-person ms-auto"></i> {% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %}
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-sm btn-outline-success move-btn" data-task-id="{{ task.id }}" data-new-status="in_progress">
+                        <i class="bi bi-box-arrow-in-right"></i> Pick Up
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:6px;"></i>No tasks in To Do</div>
+            {% endfor %}
+        </div>
+
+        <!-- In Progress -->
+        <div class="kanban-col col-inprog sortable-col" data-status="in_progress">
+            <div class="kanban-col-header">
+                <span class="kanban-col-title">⚡ In Progress</span>
+                {% with cnt=inprogress_tasks|length %}
+                <span class="wip-badge {% if cnt >= 3 %}wip-over{% elif cnt >= 2 %}wip-warn{% else %}wip-ok{% endif %}">
+                    {{ cnt }}/3
+                </span>
+                {% endwith %}
+            </div>
+            <div class="wip-limit-bar">
+                <span>WIP Limit: 3</span>
+                {% with cnt=inprogress_tasks|length %}
+                <div class="wip-track"><div class="wip-fill" style="width:{% widthratio cnt 3 100 %}%;background:{% if cnt >= 3 %}#ef4444{% elif cnt >= 2 %}#f59e0b{% else %}#22c55e{% endif %};"></div></div>
+                {% endwith %}
+            </div>
+            {% for task in inprogress_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta mb-2">
+                    <i class="bi bi-person"></i> {% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %}
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-sm btn-outline-primary move-btn" data-task-id="{{ task.id }}" data-new-status="review">
+                        <i class="bi bi-search"></i> To Review
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-arrow-right-circle" style="font-size:1.5rem;display:block;margin-bottom:6px;color:#f59e0b;"></i>Pick a task to start</div>
+            {% endfor %}
+        </div>
+
+        <!-- Review -->
+        <div class="kanban-col col-review sortable-col" data-status="review">
+            <div class="kanban-col-header">
+                <span class="kanban-col-title">🔍 In Review</span>
+                <span class="wip-badge wip-ok">{{ review_tasks|length }}</span>
+            </div>
+            <div class="wip-limit-bar">
+                <span>WIP Limit: None</span>
+                <div class="wip-track"><div class="wip-fill" style="width:0%;background:#6366f1;"></div></div>
+            </div>
+            {% for task in review_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-meta mb-2">
+                    <i class="bi bi-person"></i> {% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %}
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-danger move-btn" data-task-id="{{ task.id }}" data-new-status="in_progress">
+                        <i class="bi bi-arrow-return-left"></i> Fault
+                    </button>
+                    <button class="btn btn-sm btn-outline-success move-btn" data-task-id="{{ task.id }}" data-new-status="completed">
+                        <i class="bi bi-check-all"></i> Done
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-eye" style="font-size:1.5rem;display:block;margin-bottom:6px;color:#6366f1;"></i>Move here when work is done</div>
+            {% endfor %}
+        </div>
+
+        <!-- Done -->
+        <div class="kanban-col col-done sortable-col" data-status="completed">
+            <div class="kanban-col-header">
+                <span class="kanban-col-title">✅ Done</span>
+                <span class="wip-badge wip-ok">{{ done_tasks|length }}</span>
+            </div>
+            <div class="wip-limit-bar">
+                <span>Completed items</span>
+                <div class="wip-track"><div class="wip-fill" style="width:100%;background:#22c55e;"></div></div>
+            </div>
+            {% for task in done_tasks %}
+            <div class="task-card" data-task-id="{{ task.id }}" style="opacity:0.7;">
+                <div class="task-title" style="text-decoration:line-through;color:#94a3b8;">{{ task.title }}</div>
+                <div class="task-meta"><i class="bi bi-check-circle" style="color:#22c55e;"></i> Done</div>
+            </div>
+            {% empty %}
+            <div class="empty-col"><i class="bi bi-trophy" style="font-size:1.5rem;display:block;margin-bottom:6px;color:#22c55e;"></i>Complete tasks to see them here</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-secondary mt-4"><i class="bi bi-info-circle me-2"></i>Please select a Kanban project to view the board.</div>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script>
+const errBox = document.getElementById('js-error-alert');
+const sortableCols = document.querySelectorAll('.sortable-col');
+sortableCols.forEach(col => {
+    new Sortable(col, {
+        group: 'shared',
+        animation: 150,
+        ghostClass: 'bg-light',
+        filter: '.empty-col, .kanban-col-header, .wip-limit-bar',
+        onEnd: function (evt) {
+            const itemEl = evt.item;
+            const toCol = evt.to;
+            const taskId = itemEl.getAttribute('data-task-id');
+            const newStatus = toCol.getAttribute('data-status');
+            
+            if (taskId && newStatus && evt.from !== evt.to) {
+                fetch(`/task/update/${taskId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ status: newStatus, task_id: taskId })
+                }).then(res => res.json()).then(data => {
+                    if(data.status !== 'success') { 
+                        errBox.textContent = data.message || "Failed to update task. Please refresh.";
+                        errBox.style.display = 'block';
+                        evt.from.appendChild(itemEl); // Revert UI
+                    } else {
+                        errBox.style.display = 'none';
+                        window.location.reload(); // Reload to update counters correctly
+                    }
+                }).catch(err => {
+                    errBox.textContent = "Network error. Please try again.";
+                    errBox.style.display = 'block';
+                    evt.from.appendChild(itemEl); // Revert UI
+                });
+            }
+        },
+    });
+});
+
+document.querySelectorAll('.move-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation(); // prevent drag selection 
+        const taskId = this.getAttribute('data-task-id');
+        const newStatus = this.getAttribute('data-new-status');
+        
+        if (taskId && newStatus) {
+            fetch(`/task/update/${taskId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ status: newStatus, task_id: taskId })
+            }).then(res => res.json()).then(data => {
+                if(data.status !== 'success') { 
+                    errBox.textContent = data.message || "Failed to update task.";
+                    errBox.style.display = 'block';
+                } else {
+                    window.location.reload();
+                }
+            }).catch(err => {
+                errBox.textContent = "Network error. Please try again.";
+                errBox.style.display = 'block';
+            });
+        }
+    });
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+</body>
+</html>

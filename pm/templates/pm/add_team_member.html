@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Employee · Project Manager</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+
+body{
+    background:#f8fafc;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:260px;
+    background:#0f172a;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    padding:1.8rem 1rem;
+    box-shadow:4px 0 20px rgba(0,0,0,0.08);
+    display:flex;
+    flex-direction:column;
+}
+
+.logo-area{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding-left:12px;
+    margin-bottom:2rem;
+}
+
+.logo-area i{
+    font-size:1.8rem;
+    color:#3b82f6;
+}
+
+.logo-area span{
+    font-size:1.3rem;
+    font-weight:600;
+    color:white;
+}
+
+.sidebar .nav-link{
+    color:#cbd5e1;
+    padding:10px 16px;
+    border-radius:12px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:5px;
+}
+
+.sidebar .nav-link i{
+    font-size:1.2rem;
+    width:24px;
+}
+
+.sidebar .nav-link:hover{
+    background:#1e293b;
+    color:white;
+}
+
+.sidebar .nav-link.active{
+    background:#2563eb;
+    color:white;
+}
+
+.logout-section{
+    margin-top:auto;
+    border-top:1px solid #334155;
+    padding-top:15px;
+}
+
+.logout-section .nav-link{
+    color:#f87171;
+}
+
+.logout-section .nav-link:hover{
+    background:#2d1f1f;
+}
+
+/* MAIN CONTENT */
+
+.main-content{
+    margin-left:260px;
+    padding:1.5rem 2rem;
+}
+
+/* HEADER */
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:1.2rem;
+}
+
+.page-header h2{
+    font-weight:600;
+    color:#0b1b33;
+    font-size:1.7rem;
+    margin:0;
+}
+
+/* FORM CARD */
+
+.form-card{
+    background:white;
+    border-radius:18px;
+    padding:1.6rem;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+    border:1px solid #edf2f7;
+    max-width:750px;
+}
+
+/* FORM */
+
+.form-label{
+    font-weight:600;
+    color:#1e2b45;
+    font-size:0.9rem;
+    margin-bottom:4px;
+}
+
+.form-control,
+.form-select{
+    border-radius:12px;
+    padding:0.55rem 0.9rem;
+    border:1.5px solid #e2e8f0;
+    background:#fafdff;
+}
+
+.form-control:focus,
+.form-select:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 3px rgba(37,99,235,0.1);
+    background:white;
+}
+
+/* HELP + ERROR */
+
+.help-text{
+    font-size:0.8rem;
+    color:#64748b;
+    margin-top:3px;
+}
+
+.error-text{
+    font-size:0.8rem;
+    color:#dc2626;
+    margin-top:3px;
+}
+
+/* BUTTONS */
+
+.button-group{
+    display:flex;
+    gap:10px;
+    margin-top:1.2rem;
+}
+
+.btn-soft-primary{
+    background:#eef2ff;
+    color:#2563eb;
+    border:none;
+    padding:0.6rem 1.5rem;
+    border-radius:30px;
+    font-weight:600;
+}
+
+.btn-soft-primary:hover{
+    background:#2563eb;
+    color:white;
+}
+
+.btn-soft-secondary{
+    background:#f1f5f9;
+    color:#334155;
+    border:none;
+    padding:0.6rem 1.5rem;
+    border-radius:30px;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.btn-soft-secondary:hover{
+    background:#cbd5e1;
+}
+
+</style>
+</head>
+
+<body>
+
+{% include 'pm/sidebar_nav.html' %}
+
+<div class="main-content">
+
+<div class="page-header">
+<h2>Add New Employee</h2>
+<span class="text-muted"><i class="bi bi-person-plus"></i> Team</span>
+</div>
+
+<div class="form-card">
+
+<form method="post">
+{% csrf_token %}
+
+{% for field in form %}
+
+<div class="mb-3">
+
+<label for="{{ field.id_for_label }}" class="form-label">
+{{ field.label }}
+</label>
+
+{{ field }}
+
+{% if field.help_text %}
+<div class="help-text">
+<i class="bi bi-info-circle"></i> {{ field.help_text }}
+</div>
+{% endif %}
+
+{% if field.errors %}
+<div class="error-text">
+<i class="bi bi-exclamation-triangle-fill"></i> {{ field.errors }}
+</div>
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+<div class="button-group">
+
+<button type="submit" class="btn btn-soft-primary">
+<i class="bi bi-check-lg"></i> Add Employee
+</button>
+
+<a href="{% url 'team_list' %}" class="btn btn-soft-secondary">
+<i class="bi bi-x-lg"></i> Cancel
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

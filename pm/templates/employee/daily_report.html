@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Report – {{ today }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f0f5fa; min-height: 100vh; }
+
+        .sidebar {
+            width: 260px; height: 100vh; position: fixed;
+            background: linear-gradient(145deg, #0d0e0f 0%, #141416 100%);
+            padding: 30px 0; color: white;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.15); z-index: 100;
+        }
+        .sidebar h4 { text-align: center; margin-bottom: 40px; font-weight: 700; font-size: 1.4rem; }
+        .sidebar h4 i { font-size: 1.8rem; }
+        .sidebar a { display: flex; align-items: center; gap: 12px; padding: 12px 25px; color: white; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: 0.3s; border-left: 4px solid transparent; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.15); border-left-color: #FFD700; padding-left: 30px; }
+        .sidebar a i { width: 22px; text-align: center; }
+
+        .main-content { margin-left: 260px; padding: 30px 35px; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-header h2 { font-weight: 700; color: #1e2a3a; font-size: 2rem; }
+        .date-badge { background: white; padding: 8px 20px; border-radius: 40px; font-weight: 600; color: #2d3a5e; border: 1px solid #e9eef2; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        /* Leave banner */
+        .leave-banner { background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: white; border-radius: 20px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
+        .leave-banner i { font-size: 3rem; margin-bottom: 0.5rem; }
+        .leave-banner h3 { font-weight: 700; }
+        .leave-banner p { opacity: 0.85; }
+
+        /* Task report card */
+        .task-card { background: white; border-radius: 20px; padding: 1.6rem; box-shadow: 0 8px 24px rgba(0,0,0,0.06); margin-bottom: 1.5rem; border: 1px solid #edf2f7; transition: transform 0.2s, box-shadow 0.2s; }
+        .task-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(0,0,0,0.1); }
+
+        .task-card .task-title { font-size: 1.1rem; font-weight: 700; color: #1e2a3a; margin-bottom: 4px; }
+        .task-card .task-meta { font-size: 0.85rem; color: #64748b; margin-bottom: 1rem; }
+
+        .submitted-badge { background: #d1fae5; color: #065f46; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .not-submitted-badge { background: #fef9c3; color: #854d0e; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+
+        /* Status selector */
+        .status-pills .btn { border-radius: 20px; font-size: 0.85rem; font-weight: 600; padding: 6px 18px; }
+
+        /* Form submit btn */
+        .btn-submit { background: linear-gradient(135deg, #4776E6, #8E54E9); color: white; border: none; border-radius: 30px; padding: 10px 28px; font-weight: 600; transition: 0.2s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(142,84,233,0.35); color: white; }
+
+        .no-tasks { text-align: center; padding: 4rem; color: #8a9bb5; }
+        .no-tasks i { font-size: 3rem; opacity: 0.4; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h4><i class="fas fa-briefcase"></i> Employee Portal</h4>
+    <a href="{% url 'employee_dashboard' %}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+    <a href="{% url 'employee_profile' %}"><i class="fas fa-id-card"></i> My Profile</a>
+    <a href="{% url 'employee_tasks' %}"><i class="fas fa-tasks"></i> My Tasks</a>
+    <a href="{% url 'daily_report' %}" class="active"><i class="fas fa-clipboard-list"></i> Daily Report</a>
+    <a href="{% url 'employee_calendar' %}"><i class="fas fa-calendar-alt"></i> My Calendar</a>
+    <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h2><i class="fas fa-clipboard-check me-2 text-primary"></i> Daily Task Report</h2>
+        <div class="date-badge"><i class="fas fa-calendar me-2"></i>{{ today }}</div>
+    </div>
+
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show rounded-3">
+            {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if on_leave_today %}
+    <!-- ON LEAVE BANNER -->
+    <div class="leave-banner">
+        <i class="fas fa-umbrella-beach d-block"></i>
+        <h3>You're on Approved Leave Today</h3>
+        <p>No daily report is required. Your Project Manager has been notified of your absence.</p>
+        <p class="mb-0"><strong>Date: {{ today }}</strong></p>
+    </div>
+    {% else %}
+        {% if task_reports %}
+        <p class="text-muted mb-3">Submit your progress report for each task below. Select your status and describe what you've done and what's pending.</p>
+
+        {% for tr in task_reports %}
+        <div class="task-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="task-title">
+                        <i class="fas fa-tasks text-primary me-2"></i>{{ tr.task.title }}
+                    </div>
+                    <div class="task-meta">
+                        <i class="fas fa-project-diagram me-1"></i>{{ tr.task.project.title }}
+                        &nbsp;·&nbsp;
+                        <i class="fas fa-calendar-alt me-1"></i>Deadline: {{ tr.task.deadline }}
+                        &nbsp;·&nbsp;
+                        <span class="badge {% if tr.task.status == 'completed' %}bg-success{% elif tr.task.status == 'in_progress' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ tr.task.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% if tr.report %}
+                <span class="submitted-badge"><i class="fas fa-check me-1"></i> Reported Today</span>
+                {% else %}
+                <span class="not-submitted-badge"><i class="fas fa-clock me-1"></i> Not Reported</span>
+                {% endif %}
+            </div>
+
+            <form method="POST" action="{% url 'daily_report' %}">
+                {% csrf_token %}
+                <input type="hidden" name="task_id" value="{{ tr.task.id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-600 text-muted small text-uppercase">What did you do today?</label>
+                        {{ tr.form.done_today }}
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-600 text-muted small text-uppercase">What is still pending?</label>
+                        {{ tr.form.pending }}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-600 text-muted small text-uppercase">Status</label>
+                        {{ tr.form.status }}
+                        <button type="submit" class="btn btn-submit w-100 mt-2">
+                            <i class="fas fa-paper-plane me-1"></i>
+                            {% if tr.report %}Update{% else %}Submit{% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                {% if tr.report %}
+                <div class="mt-2 pt-2 border-top small text-muted">
+                    <i class="fas fa-history me-1"></i> Last submitted: {{ tr.report.updated_at|timesince }} ago
+                </div>
+                {% endif %}
+            </form>
+        </div>
+        {% endfor %}
+
+        {% else %}
+        <div class="no-tasks">
+            <i class="fas fa-clipboard-list d-block mb-2"></i>
+            <h5 class="text-muted">No tasks assigned to you</h5>
+            <p class="text-muted">Your Project Manager will assign tasks to you soon.</p>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
